@@ -24,3 +24,14 @@
 - **Why:** owner confirmed via Q&A.
 - **What we gave up:** n/a
 - **Reversible?** yes, easy to change later.
+
+- **Date:** 2026-07-23
+- **Decision:** Skeleton built on `feature/skeleton` branch — Next.js (App
+  Router, TypeScript, Tailwind) with 7 screens and mobile-first bottom nav.
+  All content seeded from the owner's raw notes as static data files, no
+  database yet.
+- **Why:** matches Phase 3 of the build order (runs locally, all pages
+  render) before wiring auth or a real database.
+- **What we gave up:** nothing persists between sessions yet — Ideas votes
+  and Packing checkboxes are local browser state until Phase 4-5.
+- **Reversible?** yes, this is throwaway UI scaffolding, easy to restructure.
