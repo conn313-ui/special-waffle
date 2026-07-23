@@ -35,3 +35,27 @@
 - **What we gave up:** nothing persists between sessions yet — Ideas votes
   and Packing checkboxes are local browser state until Phase 4-5.
 - **Reversible?** yes, this is throwaway UI scaffolding, easy to restructure.
+
+- **Date:** 2026-07-23
+- **Decision:** Phase 4 built — Supabase auth (passwordless magic link),
+  allowlist gate, route protection. Next.js 16 renamed `middleware.ts` to
+  `proxy.ts` (different export name too) — confirmed via the installed
+  docs before writing it, since this is newer than trained knowledge.
+  Allowlist is enforced in the `/auth/callback` route: after a magic-link
+  sign-in, the app checks the user's own email against the `allowlist`
+  table (RLS only allows a user to read their own row) and immediately
+  signs them back out + redirects to `/not-invited` if they're not on it.
+- **Why:** Supabase doesn't have a simple free-tier way to block sign-in
+  attempts before they happen (that needs Auth Hooks, which are more setup
+  than a 5-person friend app warrants). This achieves the same real-world
+  result — uninvited people never see any trip data — with much less
+  complexity.
+- **What we gave up:** a determined stranger could technically trigger a
+  login email attempt for their own address before being bounced (they
+  still get zero access to data, RLS blocks it at the database level
+  regardless). Acceptable for a private friend-group app, not for
+  anything higher-stakes.
+- **Reversible?** yes — can move to a proper Auth Hook later if needed.
+- **Owner action required:** owner must create the free Supabase project
+  themselves and provide the project URL + anon key (I can't sign up for
+  them). Steps are in `output/phase-4-setup.md`.

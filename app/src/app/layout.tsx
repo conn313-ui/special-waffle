@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import NavBar from "@/components/NavBar";
+import TopBar from "@/components/TopBar";
+import { createClient } from "@/lib/supabase/server";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -18,11 +20,16 @@ export const metadata: Metadata = {
   description: "Trip planner for the Japan group trip",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   return (
     <html
       lang="en"
@@ -30,9 +37,14 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-black">
         <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-20 pt-6">
+          {user?.email && (
+            <div className="mb-4">
+              <TopBar email={user.email} />
+            </div>
+          )}
           {children}
         </main>
-        <NavBar />
+        {user && <NavBar />}
       </body>
     </html>
   );
