@@ -1,30 +1,42 @@
-export default function CostsPage() {
+import { getCurrentTrip } from "@/lib/trip";
+import { createClient } from "@/lib/supabase/server";
+import CostsView from "./CostsView";
+
+export default async function CostsPage() {
+  const trip = await getCurrentTrip();
+  if (!trip) {
+    return <p className="text-sm text-zinc-500">No trip found for your account yet.</p>;
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const [{ data: expenses }, { data: members }] = await Promise.all([
+    supabase
+      .from("expenses")
+      .select("id, description, amount, paid_by")
+      .eq("trip_id", trip.id)
+      .order("created_at", { ascending: false }),
+    supabase.from("trip_members").select("user_id, display_name").eq("trip_id", trip.id),
+  ]);
+
+  const expenseIds = (expenses ?? []).map((e) => e.id);
+  const { data: splits } = expenseIds.length
+    ? await supabase
+        .from("expense_splits")
+        .select("expense_id, user_id, share_amount")
+        .in("expense_id", expenseIds)
+    : { data: [] };
+
   return (
-    <div className="flex flex-col gap-6">
-      <header>
-        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Costs</p>
-        <h1 className="text-2xl font-bold tracking-tight">Who paid for what</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Not wired up yet — this screen goes live once accounts and the database are set up
-          (Phase 4-5).
-        </p>
-      </header>
-
-      <div className="rounded-xl bg-white p-6 text-center shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
-        <p className="text-4xl">💴</p>
-        <p className="mt-2 font-semibold">No expenses logged yet</p>
-        <p className="mt-1 text-sm text-zinc-500">
-          Once this is live: log an expense, split it evenly or custom, and see a running
-          &quot;who owes who&quot; summary here.
-        </p>
-      </div>
-
-      <button
-        disabled
-        className="rounded-xl border border-dashed border-zinc-300 py-3 text-sm text-zinc-400 dark:border-zinc-700"
-      >
-        + Add an expense (coming soon)
-      </button>
-    </div>
+    <CostsView
+      tripId={trip.id}
+      expenses={expenses ?? []}
+      splits={splits ?? []}
+      members={members ?? []}
+      currentUserId={user?.id ?? ""}
+    />
   );
 }

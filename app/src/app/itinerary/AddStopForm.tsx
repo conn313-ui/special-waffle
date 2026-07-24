@@ -47,7 +47,7 @@ export default function AddStopForm({ days }: { days: DayOption[] }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="rounded-xl border border-dashed border-zinc-300 py-3 text-sm font-medium text-blue-600 dark:border-zinc-700 dark:text-blue-400"
+        className="rounded-2xl border border-dashed border-zinc-300 py-3 text-sm font-medium text-blue-600 dark:border-zinc-700 dark:text-blue-400"
       >
         + Add a stop
       </button>
@@ -57,7 +57,7 @@ export default function AddStopForm({ days }: { days: DayOption[] }) {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+      className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
     >
       <select
         value={dayId}

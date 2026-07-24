@@ -16,7 +16,7 @@ export default function InfoPage() {
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-500">
           Key phrases
         </h2>
-        <div className="overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
           <table className="w-full text-left text-sm">
             <tbody>
               {phrases.map((p) => (

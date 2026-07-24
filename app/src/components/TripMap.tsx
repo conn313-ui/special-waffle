@@ -19,7 +19,7 @@ export default function TripMap({ points }: { points: MapPoint[] }) {
 
   if (!GOOGLE_MAPS_API_KEY) {
     return (
-      <div className="rounded-xl border border-dashed border-zinc-300 p-6 text-center text-sm text-zinc-500 dark:border-zinc-700">
+      <div className="rounded-2xl border border-dashed border-zinc-300 p-6 text-center text-sm text-zinc-500 dark:border-zinc-700">
         Map view needs a Google Maps API key to be set up — see{" "}
         <code>output/phase-5-google-maps-setup.md</code>.
       </div>
@@ -35,7 +35,7 @@ export default function TripMap({ points }: { points: MapPoint[] }) {
 
   return (
     <APIProvider apiKey={GOOGLE_MAPS_API_KEY}>
-      <div className="h-96 w-full overflow-hidden rounded-xl ring-1 ring-zinc-200 dark:ring-zinc-800">
+      <div className="h-96 w-full overflow-hidden rounded-2xl ring-1 ring-zinc-200 dark:ring-zinc-800">
         <Map
           defaultCenter={center}
           defaultZoom={withCoords.length ? 11 : 5}

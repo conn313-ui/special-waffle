@@ -111,3 +111,23 @@
   (`supabase/seed.sql`) in the Supabase SQL editor to load the real trip
   data (seed script requires the owner to have signed in at least once
   already, since it looks up their `auth.users` row by email).
+
+- **Date:** 2026-07-24
+- **Decision:** Wired Costs (log an expense, even split across all trip
+  members, "who owes who" settle-up summary via a greedy debt-matching
+  algorithm) and Availability (mark per-date status, shared table across
+  members, highlights dates everyone marked "works") to real Supabase
+  data — the last two placeholder screens from the original spec. Also
+  did a visual polish pass: softer rounded-2xl cards, a gradient hero
+  banner on Trip Home, a pill-highlight nav bar, focus-ring styling on
+  inputs, and fixed a leftover bug where `globals.css` hardcoded Arial and
+  silently overrode the Geist font that was supposedly being used.
+- **Why:** completes the original v1 feature list end to end; the Arial
+  override was a real bug worth fixing while already touching the CSS.
+- **What we gave up:** expenses split evenly only (no custom split
+  amounts); Availability is single-date marking, not date-range picking.
+  Both are reasonable v1 scopes, extend later if the group wants more.
+- **Reversible?** yes, all additive.
+- **Owner action required:** run `supabase/migrations/0003_expense_splits.sql`
+  in the SQL editor — it fixes a row-level-security policy that would
+  otherwise block logging an expense split among other members.

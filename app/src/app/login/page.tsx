@@ -103,7 +103,7 @@ export default function LoginPage() {
         </form>
       ) : (
         <form onSubmit={verifyCode} className="flex w-full max-w-sm flex-col gap-3">
-          <div className="rounded-xl bg-white p-4 text-center shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+          <div className="rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
             <p className="text-2xl">📬</p>
             <p className="mt-2 text-sm text-zinc-500">
               We emailed a 6-digit code to {email}. Enter it below.

@@ -90,7 +90,7 @@ export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
           {days.map((d) => (
             <article
               key={d.id}
-              className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+              className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
             >
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="font-semibold">Day {d.day_number}</h2>

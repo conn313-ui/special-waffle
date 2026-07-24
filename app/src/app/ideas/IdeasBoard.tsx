@@ -116,18 +116,18 @@ export default function IdeasBoard({
           {visible.map((idea) => (
             <div
               key={idea.id}
-              className="flex gap-3 overflow-hidden rounded-xl bg-white shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+              className="flex gap-3 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
             >
               {idea.photo_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={idea.photo_url}
                   alt=""
-                  className="h-auto w-24 shrink-0 object-cover"
+                  className="h-auto w-24 shrink-0 self-stretch object-cover"
                 />
               ) : (
-                <div className="flex w-24 shrink-0 items-center justify-center bg-gradient-to-br from-blue-100 to-blue-50 text-2xl dark:from-blue-950 dark:to-zinc-900">
-                  {CATEGORY_LABEL[idea.category ?? "other"]?.slice(0, 2) ?? "📌"}
+                <div className="flex w-24 shrink-0 items-center justify-center bg-gradient-to-br from-blue-100 to-blue-50 text-3xl dark:from-blue-950 dark:to-zinc-900">
+                  {CATEGORY_LABEL[idea.category ?? "other"]?.split(" ")[0] ?? "📌"}
                 </div>
               )}
 

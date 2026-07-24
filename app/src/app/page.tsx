@@ -37,13 +37,15 @@ export default async function Home() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Trip Home</p>
-        <h1 className="text-3xl font-bold tracking-tight">{trip.name}</h1>
-        <p className="mt-1 text-zinc-600 dark:text-zinc-400">
+      <header className="overflow-hidden rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 p-6 text-white shadow-sm">
+        <p className="text-sm font-medium text-blue-100">🎌 Trip Home</p>
+        <h1 className="mt-1 text-3xl font-bold tracking-tight">{trip.name}</h1>
+        <p className="mt-2 text-blue-50">
           {(days ?? []).length} days · {cities.join(" → ")}
         </p>
-        <p className="mt-1 text-sm text-zinc-500">Dates: still being finalized — see Availability</p>
+        <p className="mt-1 text-sm text-blue-100">
+          Dates: still being finalized — see Availability
+        </p>
       </header>
 
       <section>
@@ -71,7 +73,7 @@ export default async function Home() {
             <Link
               key={link.href}
               href={link.href}
-              className="flex flex-col gap-1 rounded-xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:ring-blue-300 dark:bg-zinc-900 dark:ring-zinc-800"
+              className="flex flex-col gap-1 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:ring-blue-300 dark:bg-zinc-900 dark:ring-zinc-800"
             >
               <span className="text-2xl">{link.icon}</span>
               <span className="font-semibold">{link.label}</span>
