@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import { CalendarCheck, CheckCircle2, HelpCircle, X, XCircle, type LucideIcon } from "lucide-react";
 import { setAvailability, removeAvailability } from "./actions";
 
 export type Member = {
@@ -14,10 +15,10 @@ export type AvailabilityRow = {
   status: "works" | "maybe" | "no";
 };
 
-const STATUS_ICON: Record<AvailabilityRow["status"], string> = {
-  works: "✅",
-  maybe: "🤔",
-  no: "❌",
+const STATUS_META: Record<AvailabilityRow["status"], { icon: LucideIcon; color: string; label: string }> = {
+  works: { icon: CheckCircle2, color: "text-emerald-500", label: "Works" },
+  maybe: { icon: HelpCircle, color: "text-amber-500", label: "Maybe" },
+  no: { icon: XCircle, color: "text-red-400", label: "No" },
 };
 
 export default function AvailabilityView({
@@ -53,12 +54,16 @@ export default function AvailabilityView({
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Availability</p>
-        <h1 className="text-2xl font-bold tracking-tight">Find dates that work</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Mark dates you&apos;re free — everyone can see the overlap below.
-        </p>
+      <header className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+          <CalendarCheck size={20} />
+        </span>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Find dates that work</h1>
+          <p className="text-sm text-zinc-500">
+            Mark dates you&apos;re free — everyone can see the overlap below.
+          </p>
+        </div>
       </header>
 
       {dates.length > 0 && (
@@ -92,9 +97,15 @@ export default function AvailabilityView({
                     <td className="px-3 py-2 font-medium">{d}</td>
                     {members.map((m) => {
                       const r = dayRows.find((x) => x.user_id === m.user_id);
+                      const meta = r ? STATUS_META[r.status] : null;
+                      const StatusIcon = meta?.icon;
                       return (
                         <td key={m.user_id} className="px-3 py-2">
-                          {r ? STATUS_ICON[r.status] : <span className="text-zinc-300">—</span>}
+                          {StatusIcon ? (
+                            <StatusIcon size={16} className={meta?.color} />
+                          ) : (
+                            <span className="text-zinc-300">—</span>
+                          )}
                         </td>
                       );
                     })}
@@ -126,9 +137,9 @@ export default function AvailabilityView({
             onChange={(e) => setStatus(e.target.value as AvailabilityRow["status"])}
             className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
           >
-            <option value="works">✅ Works</option>
-            <option value="maybe">🤔 Maybe</option>
-            <option value="no">❌ No</option>
+            <option value="works">Works</option>
+            <option value="maybe">Maybe</option>
+            <option value="no">No</option>
           </select>
           <button
             type="submit"
@@ -143,21 +154,26 @@ export default function AvailabilityView({
           <div className="mt-3 flex flex-wrap gap-2">
             {myRows
               .sort((a, b) => a.date.localeCompare(b.date))
-              .map((r) => (
-                <span
-                  key={r.date}
-                  className="flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
-                >
-                  {STATUS_ICON[r.status]} {r.date}
-                  <button
-                    onClick={() => removeAvailability(tripId, r.date)}
-                    className="ml-1 text-zinc-400 hover:text-red-500"
-                    aria-label="Remove"
+              .map((r) => {
+                const meta = STATUS_META[r.status];
+                const StatusIcon = meta.icon;
+                return (
+                  <span
+                    key={r.date}
+                    className="flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
                   >
-                    ✕
-                  </button>
-                </span>
-              ))}
+                    <StatusIcon size={13} className={meta.color} />
+                    {r.date}
+                    <button
+                      onClick={() => removeAvailability(tripId, r.date)}
+                      className="ml-1 text-zinc-400 hover:text-red-500"
+                      aria-label="Remove"
+                    >
+                      <X size={12} />
+                    </button>
+                  </span>
+                );
+              })}
           </div>
         )}
       </section>

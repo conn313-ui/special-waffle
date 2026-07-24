@@ -1,16 +1,11 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Plus } from "lucide-react";
 import { addIdea } from "./actions";
 import { hasGoogleMaps } from "@/components/GoogleMapsProvider";
+import { CATEGORY_OPTIONS } from "@/lib/categories";
 import PlaceAutocomplete, { type PlaceResult } from "@/components/PlaceAutocomplete";
-
-const CATEGORIES = [
-  { value: "food", label: "🍜 Food" },
-  { value: "activity", label: "🎡 Activity" },
-  { value: "hotel", label: "🏨 Hotel" },
-  { value: "other", label: "📌 Other" },
-] as const;
 
 export default function AddIdeaForm({
   tripId,
@@ -22,7 +17,7 @@ export default function AddIdeaForm({
   const [open, setOpen] = useState(false);
   const [title, setTitle] = useState("");
   const [place, setPlace] = useState<PlaceResult | null>(null);
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]["value"]>("food");
+  const [category, setCategory] = useState<(typeof CATEGORY_OPTIONS)[number]["value"]>("food");
   const [city, setCity] = useState("");
   const [priceRange, setPriceRange] = useState("");
   const [notes, setNotes] = useState("");
@@ -66,9 +61,10 @@ export default function AddIdeaForm({
     return (
       <button
         onClick={() => setOpen(true)}
-        className="rounded-2xl border border-dashed border-zinc-300 py-3 text-sm font-medium text-blue-600 dark:border-zinc-700 dark:text-blue-400"
+        className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-zinc-300 py-3 text-sm font-medium text-blue-600 transition-colors hover:border-blue-300 hover:bg-blue-50/50 dark:border-zinc-700 dark:text-blue-400"
       >
-        + Add an idea
+        <Plus size={16} />
+        Add an idea
       </button>
     );
   }
@@ -104,7 +100,7 @@ export default function AddIdeaForm({
           onChange={(e) => setCategory(e.target.value as typeof category)}
           className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
         >
-          {CATEGORIES.map((c) => (
+          {CATEGORY_OPTIONS.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}
             </option>

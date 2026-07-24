@@ -1,5 +1,8 @@
 # Google Maps + Places setup (for the map view / place search)
 
+This same key also powers the address search on the new Bookings →
+Accommodations form (run `supabase/migrations/0004_bookings.sql` first).
+
 I can't create this account or attach billing for you — needs your own Google
 account and card. ~15 minutes. Set the spending cap in step 4 so there's no
 surprise bill.

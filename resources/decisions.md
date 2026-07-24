@@ -131,3 +131,30 @@
 - **Owner action required:** run `supabase/migrations/0003_expense_splits.sql`
   in the SQL editor — it fixes a row-level-security policy that would
   otherwise block logging an expense split among other members.
+
+- **Date:** 2026-07-24
+- **Decision:** Second design pass at the owner's request to look "more
+  professional, less AI-made" — replaced every emoji icon with Lucide (a
+  proper SVG icon set), added a real desktop layout (fixed sidebar nav,
+  not just a stretched mobile bottom bar), added skeleton loading states
+  on every route (since the auth check makes every page a server
+  round-trip — without a loading state that's a blank-flash-on-navigation
+  feel, a common "unfinished" tell), and added hover elevation/progress
+  bars/consistent card treatment throughout. Also added a new Bookings
+  section (Flights + Accommodations, manual entry, no new API cost) per
+  the owner's request to see flight and Airbnb/hotel info in the app.
+- **Why:** owner's explicit ask, both the visual bar and the two new
+  features. Manual entry (not live flight tracking) was our choice, not
+  asked — a real flight-status API is a new paid third-party service,
+  which needs the same kind of go-ahead the Google Maps decision got.
+- **What we gave up:** no live flight tracking/status (would need a paid
+  API — ask if wanted later). Accommodation booking has no live Airbnb
+  API to integrate with (none exists publicly for this use case) — it's
+  a manually-entered record with a map pin, same pattern as everything
+  else.
+- **Reversible?** yes, all additive.
+- **Owner action required:** run `supabase/migrations/0004_bookings.sql`
+  in the SQL editor for the new Flights/Accommodations tables. Google
+  Maps setup (`output/phase-5-google-maps-setup.md`) is still pending on
+  the owner's side — map/photo/place-search features stay in their "needs
+  setup" fallback state until that's done.

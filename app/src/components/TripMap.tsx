@@ -2,6 +2,7 @@
 
 import { APIProvider, Map, Marker, InfoWindow } from "@vis.gl/react-google-maps";
 import { useState } from "react";
+import { MapPinOff } from "lucide-react";
 
 export type MapPoint = {
   id: string;
@@ -19,9 +20,10 @@ export default function TripMap({ points }: { points: MapPoint[] }) {
 
   if (!GOOGLE_MAPS_API_KEY) {
     return (
-      <div className="rounded-2xl border border-dashed border-zinc-300 p-6 text-center text-sm text-zinc-500 dark:border-zinc-700">
+      <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-zinc-300 p-8 text-center text-sm text-zinc-500 dark:border-zinc-700">
+        <MapPinOff size={24} className="text-zinc-300" />
         Map view needs a Google Maps API key to be set up — see{" "}
-        <code>output/phase-5-google-maps-setup.md</code>.
+        <code className="text-xs">output/phase-5-google-maps-setup.md</code>.
       </div>
     );
   }

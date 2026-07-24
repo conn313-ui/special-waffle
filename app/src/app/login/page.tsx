@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { Mail, Plane } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
@@ -74,6 +75,9 @@ export default function LoginPage() {
   return (
     <div className="flex flex-1 flex-col items-center justify-center gap-6 py-20">
       <div className="text-center">
+        <span className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-600 to-sky-400 text-white shadow-sm">
+          <Plane size={22} />
+        </span>
         <h1 className="text-2xl font-bold tracking-tight">Japan Trip</h1>
         <p className="mt-1 text-sm text-zinc-500">
           Invite-only. Enter the email that was invited.
@@ -103,9 +107,9 @@ export default function LoginPage() {
         </form>
       ) : (
         <form onSubmit={verifyCode} className="flex w-full max-w-sm flex-col gap-3">
-          <div className="rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
-            <p className="text-2xl">📬</p>
-            <p className="mt-2 text-sm text-zinc-500">
+          <div className="flex flex-col items-center gap-2 rounded-2xl bg-white p-4 text-center shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+            <Mail size={22} className="text-blue-500" />
+            <p className="text-sm text-zinc-500">
               We emailed a 6-digit code to {email}. Enter it below.
             </p>
           </div>

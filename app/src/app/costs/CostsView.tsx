@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition, type FormEvent } from "react";
+import { ArrowRight, CheckCircle2, Receipt, Wallet, X } from "lucide-react";
 import { addExpense, deleteExpense } from "./actions";
 
 export type Expense = {
@@ -97,13 +98,17 @@ export default function CostsView({
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Costs</p>
-        <h1 className="text-2xl font-bold tracking-tight">Who paid for what</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          ${total.toFixed(2)} logged across {expenses.length} expense
-          {expenses.length === 1 ? "" : "s"} · split evenly among everyone on the trip.
-        </p>
+      <header className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+          <Wallet size={20} />
+        </span>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Who paid for what</h1>
+          <p className="text-sm text-zinc-500">
+            ${total.toFixed(2)} across {expenses.length} expense
+            {expenses.length === 1 ? "" : "s"} · split evenly among everyone.
+          </p>
+        </div>
       </header>
 
       <section>
@@ -111,7 +116,8 @@ export default function CostsView({
           Settle up
         </h2>
         {transfers.length === 0 ? (
-          <p className="rounded-2xl bg-white p-4 text-sm text-zinc-500 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+          <p className="flex items-center gap-2 rounded-2xl bg-white p-4 text-sm text-zinc-500 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+            <CheckCircle2 size={16} className="text-emerald-500" />
             Everyone&apos;s even.
           </p>
         ) : (
@@ -119,11 +125,12 @@ export default function CostsView({
             {transfers.map((t, i) => (
               <li
                 key={i}
-                className="rounded-lg bg-white p-2.5 text-sm shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+                className="flex items-center gap-2 rounded-lg bg-white p-2.5 text-sm shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
               >
-                <span className="font-medium">{nameFor(members, t.from)}</span> owes{" "}
-                <span className="font-medium">{nameFor(members, t.to)}</span>{" "}
-                <span className="font-semibold text-blue-600 dark:text-blue-400">
+                <span className="font-medium">{nameFor(members, t.from)}</span>
+                <ArrowRight size={14} className="text-zinc-400" />
+                <span className="font-medium">{nameFor(members, t.to)}</span>
+                <span className="ml-auto font-semibold text-blue-600 dark:text-blue-400">
                   ${t.amount.toFixed(2)}
                 </span>
               </li>
@@ -140,7 +147,7 @@ export default function CostsView({
           {expenses.map((e) => (
             <div
               key={e.id}
-              className="group flex items-center justify-between rounded-lg bg-white p-3 text-sm shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+              className="group flex items-center justify-between rounded-lg bg-white p-3 text-sm shadow-sm ring-1 ring-zinc-200 transition-shadow hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
             >
               <div>
                 <span className="font-medium">{e.description}</span>
@@ -153,19 +160,20 @@ export default function CostsView({
                 {e.paid_by === currentUserId && (
                   <button
                     onClick={() => handleDelete(e.id)}
-                    className="text-xs text-zinc-300 opacity-0 group-hover:opacity-100 hover:text-red-500"
+                    className="text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100 hover:text-red-500"
                     aria-label="Delete expense"
                   >
-                    ✕
+                    <X size={14} />
                   </button>
                 )}
               </div>
             </div>
           ))}
           {expenses.length === 0 && (
-            <p className="py-8 text-center text-sm text-zinc-500">
+            <div className="flex flex-col items-center gap-2 py-10 text-center text-sm text-zinc-500">
+              <Receipt size={24} className="text-zinc-300" />
               No expenses logged yet.
-            </p>
+            </div>
           )}
         </div>
       </section>

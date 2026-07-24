@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import { CalendarRange, Star, X } from "lucide-react";
 import { deleteItineraryItem } from "./actions";
 import { hasGoogleMaps } from "@/components/GoogleMapsProvider";
 import TripMap from "@/components/TripMap";
@@ -59,12 +60,14 @@ export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
   return (
     <div className="flex flex-col gap-6">
       <header className="flex items-start justify-between gap-2">
-        <div>
-          <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Itinerary</p>
-          <h1 className="text-2xl font-bold tracking-tight">Day by day</h1>
-          <p className="mt-1 text-sm text-zinc-500">
-            Any member can add, edit, or remove stops.
-          </p>
+        <div className="flex items-center gap-3">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+            <CalendarRange size={20} />
+          </span>
+          <div>
+            <h1 className="text-2xl font-bold tracking-tight">Day by day</h1>
+            <p className="text-sm text-zinc-500">Any member can add or remove stops.</p>
+          </div>
         </div>
         {hasGoogleMaps && (
           <div className="flex shrink-0 rounded-full bg-white p-1 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
@@ -90,7 +93,7 @@ export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
           {days.map((d) => (
             <article
               key={d.id}
-              className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+              className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition-shadow hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
             >
               <div className="mb-2 flex items-center justify-between">
                 <h2 className="font-semibold">Day {d.day_number}</h2>
@@ -121,8 +124,9 @@ export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
                         {item.title}
                       </span>
                       {item.rating && (
-                        <span className="ml-1 text-xs font-medium text-amber-600">
-                          ★ {item.rating}
+                        <span className="ml-1 inline-flex items-center gap-0.5 text-xs font-medium text-amber-600">
+                          <Star size={11} fill="currentColor" />
+                          {item.rating}
                         </span>
                       )}
                       {item.notes && (
@@ -131,10 +135,10 @@ export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
                     </div>
                     <button
                       onClick={() => handleDelete(item.id)}
-                      className="shrink-0 text-xs text-zinc-300 opacity-0 group-hover:opacity-100 hover:text-red-500"
+                      className="shrink-0 text-zinc-300 opacity-0 transition-opacity group-hover:opacity-100 hover:text-red-500"
                       aria-label="Remove stop"
                     >
-                      ✕
+                      <X size={14} />
                     </button>
                   </li>
                 ))}

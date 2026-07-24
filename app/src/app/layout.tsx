@@ -3,8 +3,10 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import NavBar from "@/components/NavBar";
 import TopBar from "@/components/TopBar";
+import Sidebar from "@/components/Sidebar";
 import GoogleMapsProvider from "@/components/GoogleMapsProvider";
 import { createClient } from "@/lib/supabase/server";
+import { getCurrentTrip } from "@/lib/trip";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,6 +33,9 @@ export default async function RootLayout({
     data: { user },
   } = await supabase.auth.getUser();
 
+  const trip = user ? await getCurrentTrip() : null;
+  const tripName = trip?.name ?? "Trip Planner";
+
   return (
     <html
       lang="en"
@@ -38,13 +43,16 @@ export default async function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-black">
         <GoogleMapsProvider>
-          <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-20 pt-6">
-            {user?.email && (
-              <div className="mb-4">
-                <TopBar email={user.email} />
-              </div>
-            )}
-            {children}
+          {user?.email && <Sidebar tripName={tripName} email={user.email} />}
+          <main className="w-full flex-1 px-4 pb-20 pt-6 md:ml-64 md:px-8">
+            <div className="mx-auto w-full max-w-3xl">
+              {user?.email && (
+                <div className="mb-4">
+                  <TopBar tripName={tripName} email={user.email} />
+                </div>
+              )}
+              {children}
+            </div>
           </main>
           {user && <NavBar />}
         </GoogleMapsProvider>

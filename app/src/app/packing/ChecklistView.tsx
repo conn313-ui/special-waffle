@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { Backpack } from "lucide-react";
 import { toggleChecklistItem } from "./actions";
 
 export type ChecklistItem = {
@@ -32,12 +33,22 @@ export default function ChecklistView({ items }: { items: ChecklistItem[] }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <header>
-        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Packing & Prep</p>
-        <h1 className="text-2xl font-bold tracking-tight">Before-you-go checklist</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          {doneCount}/{total} done · shared with everyone on the trip.
-        </p>
+      <header className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+          <Backpack size={20} />
+        </span>
+        <div className="flex-1">
+          <h1 className="text-2xl font-bold tracking-tight">Before-you-go checklist</h1>
+          <p className="text-sm text-zinc-500">
+            {doneCount}/{total} done · shared with everyone on the trip.
+          </p>
+          <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800">
+            <div
+              className="h-full rounded-full bg-blue-600 transition-all"
+              style={{ width: total ? `${(doneCount / total) * 100}%` : "0%" }}
+            />
+          </div>
+        </div>
       </header>
 
       <div className="flex flex-col gap-5">

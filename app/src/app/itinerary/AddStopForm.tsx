@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { Plus } from "lucide-react";
 import { addItineraryItem } from "./actions";
 import { hasGoogleMaps } from "@/components/GoogleMapsProvider";
 import PlaceAutocomplete, { type PlaceResult } from "@/components/PlaceAutocomplete";
@@ -47,9 +48,10 @@ export default function AddStopForm({ days }: { days: DayOption[] }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="rounded-2xl border border-dashed border-zinc-300 py-3 text-sm font-medium text-blue-600 dark:border-zinc-700 dark:text-blue-400"
+        className="flex items-center justify-center gap-1.5 rounded-2xl border border-dashed border-zinc-300 py-3 text-sm font-medium text-blue-600 transition-colors hover:border-blue-300 hover:bg-blue-50/50 dark:border-zinc-700 dark:text-blue-400"
       >
-        + Add a stop
+        <Plus size={16} />
+        Add a stop
       </button>
     );
   }

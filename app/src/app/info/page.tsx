@@ -1,15 +1,19 @@
+import { Info } from "lucide-react";
 import { currencyReference, hotelShortlist, phrases, recommendedApps } from "@/lib/data/info";
 
 export default function InfoPage() {
   return (
     <div className="flex flex-col gap-8">
-      <header>
-        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Trip Info</p>
-        <h1 className="text-2xl font-bold tracking-tight">Cheat sheet</h1>
-        <p className="mt-1 text-sm text-zinc-500">
-          Live weather and live yen/USD rates land here once external data is wired up
-          (both free, no account needed). For now, the numbers below are a snapshot.
-        </p>
+      <header className="flex items-center gap-3">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+          <Info size={20} />
+        </span>
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight">Cheat sheet</h1>
+          <p className="text-sm text-zinc-500">
+            Live weather and yen/USD rates land here once wired up — snapshot for now.
+          </p>
+        </div>
       </header>
 
       <section>
