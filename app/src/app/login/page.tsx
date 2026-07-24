@@ -1,27 +1,74 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 
 export default function LoginPage() {
+  const router = useRouter();
   const [email, setEmail] = useState("");
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
-    "idle"
-  );
+  const [code, setCode] = useState("");
+  const [step, setStep] = useState<"email" | "code">("email");
+  const [status, setStatus] = useState<"idle" | "busy" | "error">("idle");
+  const [errorMessage, setErrorMessage] = useState("");
 
-  async function handleSubmit(e: FormEvent) {
+  async function sendCode(e: FormEvent) {
     e.preventDefault();
-    setStatus("sending");
+    setStatus("busy");
+    setErrorMessage("");
 
     const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
+    const { error } = await supabase.auth.signInWithOtp({ email });
+
+    if (error) {
+      setStatus("error");
+      setErrorMessage(error.message);
+      return;
+    }
+
+    setStatus("idle");
+    setStep("code");
+  }
+
+  async function verifyCode(e: FormEvent) {
+    e.preventDefault();
+    setStatus("busy");
+    setErrorMessage("");
+
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.verifyOtp({
       email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/auth/callback`,
-      },
+      token: code,
+      type: "email",
     });
 
-    setStatus(error ? "error" : "sent");
+    if (error || !data.user) {
+      setStatus("error");
+      setErrorMessage(error?.message ?? "That code didn't work.");
+      return;
+    }
+
+    const { data: allowed, error: allowlistError } = await supabase
+      .from("allowlist")
+      .select("email")
+      .eq("email", data.user.email)
+      .maybeSingle();
+
+    if (allowlistError) {
+      console.error("[login] allowlist check failed:", allowlistError);
+      setStatus("error");
+      setErrorMessage("Something went wrong checking your invite — try again.");
+      return;
+    }
+
+    if (!allowed) {
+      await supabase.auth.signOut();
+      router.push("/not-invited");
+      return;
+    }
+
+    router.push("/");
+    router.refresh();
   }
 
   return (
@@ -33,19 +80,8 @@ export default function LoginPage() {
         </p>
       </div>
 
-      {status === "sent" ? (
-        <div className="rounded-xl bg-white p-6 text-center shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
-          <p className="text-2xl">📬</p>
-          <p className="mt-2 font-semibold">Check your email</p>
-          <p className="mt-1 text-sm text-zinc-500">
-            We sent a sign-in link to {email}. No password needed.
-          </p>
-        </div>
-      ) : (
-        <form
-          onSubmit={handleSubmit}
-          className="flex w-full max-w-sm flex-col gap-3"
-        >
+      {step === "email" ? (
+        <form onSubmit={sendCode} className="flex w-full max-w-sm flex-col gap-3">
           <input
             type="email"
             required
@@ -56,16 +92,54 @@ export default function LoginPage() {
           />
           <button
             type="submit"
-            disabled={status === "sending"}
+            disabled={status === "busy"}
             className="rounded-lg bg-rose-600 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
-            {status === "sending" ? "Sending link…" : "Send sign-in link"}
+            {status === "busy" ? "Sending code…" : "Send sign-in code"}
           </button>
           {status === "error" && (
-            <p className="text-sm text-red-600">
-              Something went wrong sending the link — try again.
-            </p>
+            <p className="text-sm text-red-600">{errorMessage}</p>
           )}
+        </form>
+      ) : (
+        <form onSubmit={verifyCode} className="flex w-full max-w-sm flex-col gap-3">
+          <div className="rounded-xl bg-white p-4 text-center shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+            <p className="text-2xl">📬</p>
+            <p className="mt-2 text-sm text-zinc-500">
+              We emailed a 6-digit code to {email}. Enter it below.
+            </p>
+          </div>
+          <input
+            type="text"
+            required
+            inputMode="numeric"
+            autoFocus
+            placeholder="123456"
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
+            className="rounded-lg border border-zinc-300 px-3 py-2 text-center text-lg tracking-widest dark:border-zinc-700 dark:bg-zinc-900"
+          />
+          <button
+            type="submit"
+            disabled={status === "busy"}
+            className="rounded-lg bg-rose-600 py-2 text-sm font-semibold text-white disabled:opacity-50"
+          >
+            {status === "busy" ? "Checking…" : "Sign in"}
+          </button>
+          {status === "error" && (
+            <p className="text-sm text-red-600">{errorMessage}</p>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setStep("email");
+              setStatus("idle");
+              setErrorMessage("");
+            }}
+            className="text-xs text-zinc-500 underline"
+          >
+            Use a different email
+          </button>
         </form>
       )}
     </div>

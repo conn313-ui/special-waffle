@@ -41,6 +41,72 @@ so here's exactly what to do. Should take about 10 minutes, no credit card neede
    ```
    `.env.local` is gitignored — it never gets committed or shared.
 
+## 4b. Switch the email templates to a 6-digit code (required)
+
+We tried a clickable sign-in link first — it kept breaking in ways that were
+hard to reproduce (which browser/app opens the link, cached old emails,
+etc). Switched to something much sturdier: the app emails a 6-digit code,
+you type it into the page. No links, no redirects, nothing that depends on
+which browser or device opens the email.
+
+Edit **two** templates the same way — Supabase sends "Confirm signup" the
+*first* time a given email ever signs in, and "Magic Link" every time after,
+so both need the code visible or whichever one fires will look broken.
+
+1. Dashboard → **Authentication** → **Email Templates** → **Magic Link**.
+   Replace the whole "Message body" box with:
+   ```html
+   <h2>Your sign-in code</h2>
+   <p>Enter this code in the app to sign in:</p>
+   <h1>{{ .Token }}</h1>
+   <p>This code expires shortly.</p>
+   ```
+   Click **Save**.
+2. Dashboard → **Authentication** → **Email Templates** → **Confirm signup**.
+   Same replacement:
+   ```html
+   <h2>Your sign-in code</h2>
+   <p>Enter this code in the app to finish signing up:</p>
+   <h1>{{ .Token }}</h1>
+   <p>This code expires shortly.</p>
+   ```
+   Click **Save**.
+
+After saving each one, paste the box contents back to me before testing —
+cheap way to catch a save that didn't stick, which is what kept happening
+with the link version.
+
+## 4c. Connect a real email sender (required)
+
+Supabase's built-in mailer caps out at just a couple emails per hour — fine
+for a first test, not enough for 5 friends actually using this. We're using
+Gmail SMTP: free, sends to any address, no domain needed (Resend, the other
+common option, only emails yourself until you verify a domain you own).
+
+1. Pick the Gmail account you want sign-in links to come from (an existing
+   one, or a new one made just for this trip — up to you).
+2. Turn on **2-Step Verification** if it isn't already: myaccount.google.com
+   → **Security** → **2-Step Verification**.
+3. Create an App Password: same **Security** page → **2-Step Verification**
+   → scroll to **App passwords** → create one, name it "Supabase", copy the
+   16-character password it gives you. (This is different from your normal
+   Gmail password — don't use your real password here.)
+4. Supabase dashboard → **Project Settings** → **Authentication** →
+   **SMTP Settings** (sometimes just under **Authentication** → **Settings**)
+   → turn on **Enable Custom SMTP** and fill in:
+   ```
+   Sender email:  <your gmail address>
+   Sender name:   Japan Trip
+   Host:          smtp.gmail.com
+   Port:          587
+   Username:      <your gmail address>
+   Password:      <the 16-character app password>
+   ```
+5. Save.
+
+Gmail allows roughly 500 sends/day on a personal account — plenty for 5
+people signing in occasionally.
+
 ## 5. Add yourself (and later, friends) to the allowlist
 
 Nobody can get past login unless their email is in the `allowlist` table.
@@ -58,8 +124,9 @@ npm run dev
 ```
 
 Open `http://localhost:3000` — it should bounce you to `/login`. Enter your
-allowlisted email, check that inbox for the sign-in link, click it. You
-should land back on Trip Home, signed in, with a "Sign out" link at the top.
+allowlisted email, click "Send sign-in code", check your inbox for the
+6-digit code, type it into the app, click "Sign in". You should land back
+on Trip Home, signed in, with a "Sign out" link at the top.
 
 If you enter an email that's *not* on the allowlist, it'll sign you out
 automatically and show an "invite-only" page instead of the app.

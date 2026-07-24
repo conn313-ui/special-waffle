@@ -229,3 +229,20 @@ create policy "members can view availability" on availability
   for select using (is_trip_member(trip_id));
 create policy "members can write own availability" on availability
   for all using (user_id = auth.uid()) with check (user_id = auth.uid());
+
+-- ------------------------------------------------------------
+-- Table-level grants
+--
+-- RLS policies above decide WHICH ROWS a role can touch, but Postgres
+-- checks table-level privileges first — without these grants, every
+-- query from a signed-in user gets "permission denied for table X"
+-- regardless of what the RLS policies say. New Supabase projects usually
+-- set this up via default privileges automatically, but don't assume it —
+-- grant explicitly so this migration works the same on any project.
+-- ------------------------------------------------------------
+
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  allowlist, trips, trip_members, itinerary_days, itinerary_items,
+  ideas, idea_votes, expenses, expense_splits, checklist_items, availability
+to authenticated;
