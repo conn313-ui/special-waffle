@@ -27,7 +27,7 @@ export default function NavBar() {
                 href={tab.href}
                 className={`flex flex-col items-center gap-0.5 py-2 text-xs ${
                   active
-                    ? "text-rose-600 dark:text-rose-400 font-semibold"
+                    ? "text-blue-600 dark:text-blue-400 font-semibold"
                     : "text-zinc-500 dark:text-zinc-400"
                 }`}
               >

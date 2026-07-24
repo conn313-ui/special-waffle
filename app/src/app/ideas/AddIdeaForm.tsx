@@ -1,0 +1,155 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { addIdea } from "./actions";
+import { hasGoogleMaps } from "@/components/GoogleMapsProvider";
+import PlaceAutocomplete, { type PlaceResult } from "@/components/PlaceAutocomplete";
+
+const CATEGORIES = [
+  { value: "food", label: "🍜 Food" },
+  { value: "activity", label: "🎡 Activity" },
+  { value: "hotel", label: "🏨 Hotel" },
+  { value: "other", label: "📌 Other" },
+] as const;
+
+export default function AddIdeaForm({
+  tripId,
+  onAdded,
+}: {
+  tripId: string;
+  onAdded?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [title, setTitle] = useState("");
+  const [place, setPlace] = useState<PlaceResult | null>(null);
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]["value"]>("food");
+  const [city, setCity] = useState("");
+  const [priceRange, setPriceRange] = useState("");
+  const [notes, setNotes] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  function handlePlaceSelect(p: PlaceResult) {
+    setPlace(p);
+    setTitle(p.name);
+  }
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!title.trim()) return;
+    setBusy(true);
+
+    await addIdea({
+      tripId,
+      title: title.trim(),
+      category,
+      city: city.trim(),
+      priceRange: priceRange.trim() || undefined,
+      notes: notes.trim() || undefined,
+      lat: place?.lat,
+      lng: place?.lng,
+      googlePlaceId: place?.placeId,
+      photoUrl: place?.photoUrl,
+      rating: place?.rating,
+    });
+
+    setBusy(false);
+    setOpen(false);
+    setTitle("");
+    setPlace(null);
+    setCity("");
+    setPriceRange("");
+    setNotes("");
+    onAdded?.();
+  }
+
+  if (!open) {
+    return (
+      <button
+        onClick={() => setOpen(true)}
+        className="rounded-xl border border-dashed border-zinc-300 py-3 text-sm font-medium text-blue-600 dark:border-zinc-700 dark:text-blue-400"
+      >
+        + Add an idea
+      </button>
+    );
+  }
+
+  return (
+    <form
+      onSubmit={handleSubmit}
+      className="flex flex-col gap-3 rounded-xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+    >
+      {hasGoogleMaps ? (
+        <PlaceAutocomplete
+          onPlaceSelect={handlePlaceSelect}
+          placeholder="Search for a restaurant, activity, hotel…"
+        />
+      ) : (
+        <input
+          type="text"
+          required
+          placeholder="Name"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        />
+      )}
+
+      {hasGoogleMaps && title && (
+        <p className="text-xs text-zinc-500">Selected: {title}</p>
+      )}
+
+      <div className="grid grid-cols-2 gap-2">
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value as typeof category)}
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        >
+          {CATEGORIES.map((c) => (
+            <option key={c.value} value={c.value}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+        <input
+          type="text"
+          placeholder="City (Tokyo, Kyoto…)"
+          value={city}
+          onChange={(e) => setCity(e.target.value)}
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        />
+      </div>
+
+      <input
+        type="text"
+        placeholder="Price range (optional, e.g. ¥1,000-1,500)"
+        value={priceRange}
+        onChange={(e) => setPriceRange(e.target.value)}
+        className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+      />
+      <textarea
+        placeholder="Notes (optional)"
+        value={notes}
+        onChange={(e) => setNotes(e.target.value)}
+        rows={2}
+        className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+      />
+
+      <div className="flex gap-2">
+        <button
+          type="submit"
+          disabled={busy || !title.trim()}
+          className="flex-1 rounded-lg bg-blue-600 py-2 text-sm font-semibold text-white disabled:opacity-50"
+        >
+          {busy ? "Adding…" : "Add idea"}
+        </button>
+        <button
+          type="button"
+          onClick={() => setOpen(false)}
+          className="rounded-lg px-3 py-2 text-sm text-zinc-500"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}

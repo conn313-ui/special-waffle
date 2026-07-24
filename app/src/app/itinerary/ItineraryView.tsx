@@ -1,0 +1,153 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { deleteItineraryItem } from "./actions";
+import { hasGoogleMaps } from "@/components/GoogleMapsProvider";
+import TripMap from "@/components/TripMap";
+import AddStopForm, { type DayOption } from "./AddStopForm";
+
+export type ItineraryItem = {
+  id: string;
+  title: string;
+  notes: string | null;
+  photo_url: string | null;
+  rating: number | null;
+  lat: number | null;
+  lng: number | null;
+};
+
+export type ItineraryDay = {
+  id: string;
+  day_number: number;
+  city: string | null;
+  items: ItineraryItem[];
+};
+
+const CITY_COLORS: Record<string, string> = {
+  Tokyo: "bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300",
+  Kyoto: "bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300",
+  Nara: "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300",
+  Osaka: "bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300",
+  Hakone: "bg-violet-100 text-violet-700 dark:bg-violet-950 dark:text-violet-300",
+};
+
+export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
+  const [view, setView] = useState<"list" | "map">("list");
+  const [, startTransition] = useTransition();
+
+  const dayOptions: DayOption[] = days.map((d) => ({
+    id: d.id,
+    label: `Day ${d.day_number} · ${d.city ?? ""}`,
+  }));
+
+  const allPoints = days.flatMap((d) =>
+    d.items.map((item) => ({
+      id: item.id,
+      lat: item.lat,
+      lng: item.lng,
+      title: item.title,
+      subtitle: `Day ${d.day_number} · ${d.city ?? ""}`,
+    }))
+  );
+
+  function handleDelete(itemId: string) {
+    startTransition(() => {
+      deleteItineraryItem(itemId);
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <header className="flex items-start justify-between gap-2">
+        <div>
+          <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Itinerary</p>
+          <h1 className="text-2xl font-bold tracking-tight">Day by day</h1>
+          <p className="mt-1 text-sm text-zinc-500">
+            Any member can add, edit, or remove stops.
+          </p>
+        </div>
+        {hasGoogleMaps && (
+          <div className="flex shrink-0 rounded-full bg-white p-1 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+            {(["list", "map"] as const).map((v) => (
+              <button
+                key={v}
+                onClick={() => setView(v)}
+                className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${
+                  view === v ? "bg-blue-600 text-white" : "text-zinc-500"
+                }`}
+              >
+                {v}
+              </button>
+            ))}
+          </div>
+        )}
+      </header>
+
+      {view === "map" ? (
+        <TripMap points={allPoints} />
+      ) : (
+        <div className="flex flex-col gap-4">
+          {days.map((d) => (
+            <article
+              key={d.id}
+              className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
+            >
+              <div className="mb-2 flex items-center justify-between">
+                <h2 className="font-semibold">Day {d.day_number}</h2>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                    CITY_COLORS[d.city ?? ""] ?? "bg-zinc-100 text-zinc-700"
+                  }`}
+                >
+                  {d.city}
+                </span>
+              </div>
+              <ul className="flex flex-col gap-2">
+                {d.items.map((item) => (
+                  <li
+                    key={item.id}
+                    className="group flex items-start gap-2 rounded-lg py-1"
+                  >
+                    {item.photo_url && (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.photo_url}
+                        alt=""
+                        className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                      />
+                    )}
+                    <div className="flex-1 text-sm">
+                      <span className="text-zinc-800 dark:text-zinc-200">
+                        {item.title}
+                      </span>
+                      {item.rating && (
+                        <span className="ml-1 text-xs font-medium text-amber-600">
+                          ★ {item.rating}
+                        </span>
+                      )}
+                      {item.notes && (
+                        <span className="ml-1 text-zinc-500">— {item.notes}</span>
+                      )}
+                    </div>
+                    <button
+                      onClick={() => handleDelete(item.id)}
+                      className="shrink-0 text-xs text-zinc-300 opacity-0 group-hover:opacity-100 hover:text-red-500"
+                      aria-label="Remove stop"
+                    >
+                      ✕
+                    </button>
+                  </li>
+                ))}
+                {d.items.length === 0 && (
+                  <li className="text-sm text-zinc-400">Nothing planned yet</li>
+                )}
+              </ul>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <AddStopForm days={dayOptions} />
+    </div>
+  );
+}

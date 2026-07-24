@@ -2,7 +2,7 @@ export default function CostsPage() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <p className="text-sm font-medium text-rose-600 dark:text-rose-400">Costs</p>
+        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Costs</p>
         <h1 className="text-2xl font-bold tracking-tight">Who paid for what</h1>
         <p className="mt-1 text-sm text-zinc-500">
           Not wired up yet — this screen goes live once accounts and the database are set up

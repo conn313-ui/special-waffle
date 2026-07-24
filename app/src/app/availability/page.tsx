@@ -4,7 +4,7 @@ export default function AvailabilityPage() {
   return (
     <div className="flex flex-col gap-6">
       <header>
-        <p className="text-sm font-medium text-rose-600 dark:text-rose-400">Availability</p>
+        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Availability</p>
         <h1 className="text-2xl font-bold tracking-tight">Find dates that work</h1>
         <p className="mt-1 text-sm text-zinc-500">
           Dates aren&apos;t locked yet. Once accounts are set up, everyone marks their

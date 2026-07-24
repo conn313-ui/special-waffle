@@ -93,7 +93,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={status === "busy"}
-            className="rounded-lg bg-rose-600 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-lg bg-blue-600 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             {status === "busy" ? "Sending code…" : "Send sign-in code"}
           </button>
@@ -122,7 +122,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={status === "busy"}
-            className="rounded-lg bg-rose-600 py-2 text-sm font-semibold text-white disabled:opacity-50"
+            className="rounded-lg bg-blue-600 py-2 text-sm font-semibold text-white disabled:opacity-50"
           >
             {status === "busy" ? "Checking…" : "Sign in"}
           </button>

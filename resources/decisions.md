@@ -84,3 +84,30 @@
   again, check the browser console first — `src/app/login/page.tsx` logs
   the actual Supabase/Postgres error there instead of just showing a
   generic message.
+
+- **Date:** 2026-07-24
+- **Decision:** Redesigned toward Wanderlog's look (white background, blue
+  accent instead of the original rose, card-based place entries with
+  photo/category badge/rating/price) and wired Itinerary, Ideas Board, and
+  Packing checklist to real Supabase data — static placeholder data files
+  removed. Added Google Maps + Places: a map/list toggle on Itinerary and
+  Ideas, and a place-search box (autocomplete) when adding a stop or idea
+  that auto-fills name, photo, rating, and location.
+- **Why:** owner asked to match Wanderlog's look and usefulness. Google
+  Maps/Places was owner's explicit choice (over a free no-photo map or
+  skipping maps entirely) despite the real recurring cost, because it's
+  closer to the real Wanderlog experience.
+- **What we gave up:** Costs and Availability screens are still
+  placeholders (not requested as part of this pass). Itinerary items can
+  be added/removed but not reordered or edited in place yet.
+- **Reversible?** the map/autocomplete gracefully no-ops to plain text
+  inputs and a "needs setup" message if `NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`
+  is ever unset, so removing the Google dependency later is low-risk.
+- **Owner action required:** create a Google Cloud project with billing +
+  a budget alert, enable Maps JavaScript API + Places API, restrict and
+  copy an API key into `.env.local` — steps in
+  `output/phase-5-google-maps-setup.md`. Also need to run the new
+  migration (`supabase/migrations/0002_places.sql`) and the seed script
+  (`supabase/seed.sql`) in the Supabase SQL editor to load the real trip
+  data (seed script requires the owner to have signed in at least once
+  already, since it looks up their `auth.users` row by email).

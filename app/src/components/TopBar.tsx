@@ -16,7 +16,7 @@ export default function TopBar({ email }: { email: string }) {
   return (
     <div className="flex items-center justify-between border-b border-zinc-200 pb-3 text-xs text-zinc-500 dark:border-zinc-800">
       <span>Signed in as {email}</span>
-      <button onClick={signOut} className="font-medium text-rose-600 dark:text-rose-400">
+      <button onClick={signOut} className="font-medium text-blue-600 dark:text-blue-400">
         Sign out
       </button>
     </div>

@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { itinerary } from "@/lib/data/itinerary";
-
-const TRIP_NAME = "Japan Trip";
-const MEMBERS = ["You", "Friend 2", "Friend 3", "Friend 4", "Friend 5"];
+import { getCurrentTrip } from "@/lib/trip";
+import { createClient } from "@/lib/supabase/server";
 
 const QUICK_LINKS = [
   { href: "/itinerary", label: "Itinerary", icon: "🗓️", desc: "Day-by-day plan" },
@@ -13,17 +11,37 @@ const QUICK_LINKS = [
   { href: "/info", label: "Trip Info", icon: "ℹ️", desc: "Phrases, currency, hotels, apps" },
 ];
 
-export default function Home() {
-  const days = itinerary.length;
-  const cities = Array.from(new Set(itinerary.map((d) => d.city)));
+export default async function Home() {
+  const trip = await getCurrentTrip();
+
+  if (!trip) {
+    return (
+      <p className="text-sm text-zinc-500">
+        No trip found for your account yet — ask the organizer to add you.
+      </p>
+    );
+  }
+
+  const supabase = await createClient();
+
+  const [{ data: days }, { data: members }] = await Promise.all([
+    supabase
+      .from("itinerary_days")
+      .select("day_number, city")
+      .eq("trip_id", trip.id)
+      .order("day_number", { ascending: true }),
+    supabase.from("trip_members").select("display_name").eq("trip_id", trip.id),
+  ]);
+
+  const cities = Array.from(new Set((days ?? []).map((d) => d.city).filter(Boolean)));
 
   return (
     <div className="flex flex-col gap-8">
       <header>
-        <p className="text-sm font-medium text-rose-600 dark:text-rose-400">Trip Home</p>
-        <h1 className="text-3xl font-bold tracking-tight">{TRIP_NAME}</h1>
+        <p className="text-sm font-medium text-blue-600 dark:text-blue-400">Trip Home</p>
+        <h1 className="text-3xl font-bold tracking-tight">{trip.name}</h1>
         <p className="mt-1 text-zinc-600 dark:text-zinc-400">
-          {days} days · {cities.join(" → ")}
+          {(days ?? []).length} days · {cities.join(" → ")}
         </p>
         <p className="mt-1 text-sm text-zinc-500">Dates: still being finalized — see Availability</p>
       </header>
@@ -33,12 +51,12 @@ export default function Home() {
           Who&apos;s going
         </h2>
         <div className="flex flex-wrap gap-2">
-          {MEMBERS.map((m) => (
+          {(members ?? []).map((m, i) => (
             <span
-              key={m}
+              key={i}
               className="rounded-full bg-white px-3 py-1 text-sm shadow-sm ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800"
             >
-              {m}
+              {m.display_name ?? "Member"}
             </span>
           ))}
         </div>
@@ -53,7 +71,7 @@ export default function Home() {
             <Link
               key={link.href}
               href={link.href}
-              className="flex flex-col gap-1 rounded-xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:ring-rose-300 dark:bg-zinc-900 dark:ring-zinc-800"
+              className="flex flex-col gap-1 rounded-xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:ring-blue-300 dark:bg-zinc-900 dark:ring-zinc-800"
             >
               <span className="text-2xl">{link.icon}</span>
               <span className="font-semibold">{link.label}</span>
