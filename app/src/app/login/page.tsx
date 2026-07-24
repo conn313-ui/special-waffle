@@ -68,6 +68,30 @@ export default function LoginPage() {
       return;
     }
 
+    // First time signing in — join the trip. Existing members already
+    // have a trip_members row, so this only ever runs once per person.
+    const { data: existingMembership } = await supabase
+      .from("trip_members")
+      .select("trip_id")
+      .eq("user_id", data.user.id)
+      .maybeSingle();
+
+    if (!existingMembership) {
+      const { data: trip } = await supabase.from("trips").select("id").limit(1).maybeSingle();
+
+      if (trip) {
+        const displayName = data.user.email?.split("@")[0] ?? "New member";
+        const { error: joinError } = await supabase.from("trip_members").insert({
+          trip_id: trip.id,
+          user_id: data.user.id,
+          display_name: displayName,
+        });
+        if (joinError) {
+          console.error("[login] failed to join trip:", joinError);
+        }
+      }
+    }
+
     router.push("/");
     router.refresh();
   }

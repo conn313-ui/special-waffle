@@ -14,14 +14,18 @@ export default function ExploreView({ tripId }: { tripId: string }) {
   const spots = tab === "anime" ? ANIME_SPOTS : NIGHTLIFE_SPOTS;
 
   async function handleAdd(spot: ExploreSpot) {
-    await addIdea({
-      tripId,
-      title: spot.title,
-      category: "activity",
-      city: spot.city,
-      notes: spot.description,
-    });
-    setAdded((prev) => new Set(prev).add(spot.title));
+    try {
+      await addIdea({
+        tripId,
+        title: spot.title,
+        category: "activity",
+        city: spot.city,
+        notes: spot.description,
+      });
+      setAdded((prev) => new Set(prev).add(spot.title));
+    } catch (err) {
+      console.error("[ExploreView] failed to add idea:", err);
+    }
   }
 
   return (

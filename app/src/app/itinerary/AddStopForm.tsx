@@ -16,6 +16,7 @@ export default function AddStopForm({ days }: { days: DayOption[] }) {
   const [time, setTime] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   function handlePlaceSelect(p: PlaceResult) {
     setPlace(p);
@@ -26,25 +27,32 @@ export default function AddStopForm({ days }: { days: DayOption[] }) {
     e.preventDefault();
     if (!title.trim() || !dayId) return;
     setBusy(true);
+    setError("");
 
-    await addItineraryItem({
-      dayId,
-      title: title.trim(),
-      time: time || undefined,
-      notes: notes.trim() || undefined,
-      lat: place?.lat,
-      lng: place?.lng,
-      googlePlaceId: place?.placeId,
-      photoUrl: place?.photoUrl,
-      rating: place?.rating,
-    });
+    try {
+      await addItineraryItem({
+        dayId,
+        title: title.trim(),
+        time: time || undefined,
+        notes: notes.trim() || undefined,
+        lat: place?.lat,
+        lng: place?.lng,
+        googlePlaceId: place?.placeId,
+        photoUrl: place?.photoUrl,
+        rating: place?.rating,
+      });
 
-    setBusy(false);
-    setOpen(false);
-    setTitle("");
-    setPlace(null);
-    setTime("");
-    setNotes("");
+      setOpen(false);
+      setTitle("");
+      setPlace(null);
+      setTime("");
+      setNotes("");
+    } catch (err) {
+      console.error("[AddStopForm] failed to add stop:", err);
+      setError("Couldn't add that stop — try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!open) {
@@ -107,6 +115,8 @@ export default function AddStopForm({ days }: { days: DayOption[] }) {
           className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
         />
       </div>
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
 
       <div className="flex gap-2">
         <button

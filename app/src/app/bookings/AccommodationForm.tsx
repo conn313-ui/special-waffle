@@ -18,6 +18,7 @@ export default function AccommodationForm({ tripId }: { tripId: string }) {
   const [cost, setCost] = useState("");
   const [link, setLink] = useState("");
   const [notes, setNotes] = useState("");
+  const [error, setError] = useState("");
 
   function handlePlaceSelect(p: PlaceResult) {
     setPlace(p);
@@ -40,25 +41,33 @@ export default function AccommodationForm({ tripId }: { tripId: string }) {
     e.preventDefault();
     if (!name.trim()) return;
     setBusy(true);
-    await addAccommodation({
-      tripId,
-      name: name.trim(),
-      address: place?.address,
-      city: city.trim(),
-      checkIn: checkIn || undefined,
-      checkOut: checkOut || undefined,
-      confirmationCode: confirmationCode.trim(),
-      cost: cost ? parseFloat(cost) : undefined,
-      link: link.trim(),
-      notes: notes.trim() || undefined,
-      lat: place?.lat,
-      lng: place?.lng,
-      googlePlaceId: place?.placeId,
-      photoUrl: place?.photoUrl,
-    });
-    setBusy(false);
-    setOpen(false);
-    reset();
+    setError("");
+
+    try {
+      await addAccommodation({
+        tripId,
+        name: name.trim(),
+        address: place?.address,
+        city: city.trim(),
+        checkIn: checkIn || undefined,
+        checkOut: checkOut || undefined,
+        confirmationCode: confirmationCode.trim(),
+        cost: cost ? parseFloat(cost) : undefined,
+        link: link.trim(),
+        notes: notes.trim() || undefined,
+        lat: place?.lat,
+        lng: place?.lng,
+        googlePlaceId: place?.placeId,
+        photoUrl: place?.photoUrl,
+      });
+      setOpen(false);
+      reset();
+    } catch (err) {
+      console.error("[AccommodationForm] failed to add accommodation:", err);
+      setError("Couldn't add that place — try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!open) {
@@ -157,6 +166,8 @@ export default function AccommodationForm({ tripId }: { tripId: string }) {
         rows={2}
         className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
       />
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
 
       <div className="flex gap-2">
         <button

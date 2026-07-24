@@ -15,6 +15,7 @@ export default function FlightForm({ tripId }: { tripId: string }) {
   const [arrivalAt, setArrivalAt] = useState("");
   const [confirmationCode, setConfirmationCode] = useState("");
   const [notes, setNotes] = useState("");
+  const [error, setError] = useState("");
 
   function reset() {
     setAirline("");
@@ -30,20 +31,28 @@ export default function FlightForm({ tripId }: { tripId: string }) {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
-    await addFlight({
-      tripId,
-      airline: airline.trim(),
-      flightNumber: flightNumber.trim(),
-      departureAirport: departureAirport.trim().toUpperCase(),
-      arrivalAirport: arrivalAirport.trim().toUpperCase(),
-      departureAt: departureAt || undefined,
-      arrivalAt: arrivalAt || undefined,
-      confirmationCode: confirmationCode.trim(),
-      notes: notes.trim() || undefined,
-    });
-    setBusy(false);
-    setOpen(false);
-    reset();
+    setError("");
+
+    try {
+      await addFlight({
+        tripId,
+        airline: airline.trim(),
+        flightNumber: flightNumber.trim(),
+        departureAirport: departureAirport.trim().toUpperCase(),
+        arrivalAirport: arrivalAirport.trim().toUpperCase(),
+        departureAt: departureAt || undefined,
+        arrivalAt: arrivalAt || undefined,
+        confirmationCode: confirmationCode.trim(),
+        notes: notes.trim() || undefined,
+      });
+      setOpen(false);
+      reset();
+    } catch (err) {
+      console.error("[FlightForm] failed to add flight:", err);
+      setError("Couldn't add that flight — try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!open) {
@@ -134,6 +143,8 @@ export default function FlightForm({ tripId }: { tripId: string }) {
         rows={2}
         className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
       />
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
 
       <div className="flex gap-2">
         <button

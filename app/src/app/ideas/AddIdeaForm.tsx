@@ -22,6 +22,7 @@ export default function AddIdeaForm({
   const [priceRange, setPriceRange] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   function handlePlaceSelect(p: PlaceResult) {
     setPlace(p);
@@ -32,29 +33,36 @@ export default function AddIdeaForm({
     e.preventDefault();
     if (!title.trim()) return;
     setBusy(true);
+    setError("");
 
-    await addIdea({
-      tripId,
-      title: title.trim(),
-      category,
-      city: city.trim(),
-      priceRange: priceRange.trim() || undefined,
-      notes: notes.trim() || undefined,
-      lat: place?.lat,
-      lng: place?.lng,
-      googlePlaceId: place?.placeId,
-      photoUrl: place?.photoUrl,
-      rating: place?.rating,
-    });
+    try {
+      await addIdea({
+        tripId,
+        title: title.trim(),
+        category,
+        city: city.trim(),
+        priceRange: priceRange.trim() || undefined,
+        notes: notes.trim() || undefined,
+        lat: place?.lat,
+        lng: place?.lng,
+        googlePlaceId: place?.placeId,
+        photoUrl: place?.photoUrl,
+        rating: place?.rating,
+      });
 
-    setBusy(false);
-    setOpen(false);
-    setTitle("");
-    setPlace(null);
-    setCity("");
-    setPriceRange("");
-    setNotes("");
-    onAdded?.();
+      setOpen(false);
+      setTitle("");
+      setPlace(null);
+      setCity("");
+      setPriceRange("");
+      setNotes("");
+      onAdded?.();
+    } catch (err) {
+      console.error("[AddIdeaForm] failed to add idea:", err);
+      setError("Couldn't add that idea — try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   if (!open) {
@@ -129,6 +137,8 @@ export default function AddIdeaForm({
         rows={2}
         className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
       />
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
 
       <div className="flex gap-2">
         <button

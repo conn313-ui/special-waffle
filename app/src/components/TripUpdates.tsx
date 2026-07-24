@@ -39,6 +39,7 @@ export default function TripUpdates({
 }) {
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [, startTransition] = useTransition();
 
   function nameFor(userId: string | null) {
@@ -49,9 +50,17 @@ export default function TripUpdates({
     e.preventDefault();
     if (!message.trim()) return;
     setBusy(true);
-    await postUpdate(tripId, message.trim());
-    setBusy(false);
-    setMessage("");
+    setError("");
+
+    try {
+      await postUpdate(tripId, message.trim());
+      setMessage("");
+    } catch (err) {
+      console.error("[TripUpdates] failed to post update:", err);
+      setError("Couldn't post that — try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -81,6 +90,7 @@ export default function TripUpdates({
           <Send size={15} />
         </button>
       </form>
+      {error && <p className="mb-2 text-sm text-red-600">{error}</p>}
 
       <div className="flex flex-col gap-2">
         {updates.map((u) => (

@@ -33,48 +33,60 @@ export default function DiscoverIdeas({ tripId }: { tripId: string }) {
   const [category, setCategory] = useState<CategoryKey>("food");
   const [results, setResults] = useState<DiscoverResult[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [addedIds, setAddedIds] = useState<Set<string>>(new Set());
 
   async function runSearch() {
     if (!placesLib) return;
     setLoading(true);
+    setError("");
     setResults([]);
 
-    const preset = SEARCH_PRESETS.find((p) => p.key === category)!;
-    const { places } = await placesLib.Place.searchByText({
-      textQuery: preset.query(city),
-      fields: ["displayName", "location", "photos", "rating", "priceLevel", "formattedAddress", "id"],
-      maxResultCount: 8,
-    });
+    try {
+      const preset = SEARCH_PRESETS.find((p) => p.key === category)!;
+      const { places } = await placesLib.Place.searchByText({
+        textQuery: preset.query(city),
+        fields: ["displayName", "location", "photos", "rating", "priceLevel", "formattedAddress", "id"],
+        maxResultCount: 8,
+      });
 
-    setResults(
-      places.map((p) => ({
-        id: p.id,
-        name: p.displayName ?? "Unknown place",
-        rating: p.rating ?? undefined,
-        priceLevel: p.priceLevel ?? undefined,
-        address: p.formattedAddress ?? undefined,
-        photoUrl: p.photos?.[0]?.getURI({ maxWidth: 400 }),
-        lat: p.location?.lat(),
-        lng: p.location?.lng(),
-      }))
-    );
-    setLoading(false);
+      setResults(
+        places.map((p) => ({
+          id: p.id,
+          name: p.displayName ?? "Unknown place",
+          rating: p.rating ?? undefined,
+          priceLevel: p.priceLevel ?? undefined,
+          address: p.formattedAddress ?? undefined,
+          photoUrl: p.photos?.[0]?.getURI({ maxWidth: 400 }),
+          lat: p.location?.lat(),
+          lng: p.location?.lng(),
+        }))
+      );
+    } catch (err) {
+      console.error("[DiscoverIdeas] search failed:", err);
+      setError("Search didn't work — try again.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   async function handleAdd(result: DiscoverResult) {
-    await addIdea({
-      tripId,
-      title: result.name,
-      category,
-      city,
-      lat: result.lat,
-      lng: result.lng,
-      googlePlaceId: result.id,
-      photoUrl: result.photoUrl,
-      rating: result.rating,
-    });
-    setAddedIds((prev) => new Set(prev).add(result.id));
+    try {
+      await addIdea({
+        tripId,
+        title: result.name,
+        category,
+        city,
+        lat: result.lat,
+        lng: result.lng,
+        googlePlaceId: result.id,
+        photoUrl: result.photoUrl,
+        rating: result.rating,
+      });
+      setAddedIds((prev) => new Set(prev).add(result.id));
+    } catch (err) {
+      console.error("[DiscoverIdeas] failed to add idea:", err);
+    }
   }
 
   if (!open) {
@@ -128,6 +140,8 @@ export default function DiscoverIdeas({ tripId }: { tripId: string }) {
           {loading ? "…" : "Go"}
         </button>
       </div>
+
+      {error && <p className="text-sm text-red-600">{error}</p>}
 
       {results.length > 0 && (
         <div className="flex flex-col gap-2">

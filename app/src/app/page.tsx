@@ -16,6 +16,7 @@ import { CITY_COORDS } from "@/lib/cities";
 import { getJpyToUsdRate } from "@/lib/currency";
 import { getWeather, weatherIcon } from "@/lib/weather";
 import TripUpdates from "@/components/TripUpdates";
+import InviteForm from "@/components/InviteForm";
 import { StaggerReveal, StaggerItem } from "@/components/StaggerReveal";
 
 const QUICK_LINK_DESC: Record<string, string> = {
@@ -361,6 +362,8 @@ export default async function Home() {
           ))}
         </div>
       </section>
+
+      <InviteForm />
 
       <section>
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500">

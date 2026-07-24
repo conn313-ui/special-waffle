@@ -35,6 +35,7 @@ export default function AvailabilityView({
   const [date, setDate] = useState("");
   const [status, setStatus] = useState<AvailabilityRow["status"]>("works");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
   const dates = useMemo(
     () => Array.from(new Set(rows.map((r) => r.date))).sort(),
@@ -47,9 +48,17 @@ export default function AvailabilityView({
     e.preventDefault();
     if (!date) return;
     setBusy(true);
-    await setAvailability(tripId, date, status);
-    setBusy(false);
-    setDate("");
+    setError("");
+
+    try {
+      await setAvailability(tripId, date, status);
+      setDate("");
+    } catch (err) {
+      console.error("[AvailabilityView] failed to save availability:", err);
+      setError("Couldn't save that — try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   return (
@@ -149,6 +158,7 @@ export default function AvailabilityView({
             {busy ? "Saving…" : "Save"}
           </button>
         </form>
+        {error && <p className="mt-2 text-sm text-red-600">{error}</p>}
 
         {myRows.length > 0 && (
           <div className="mt-3 flex flex-wrap gap-2">

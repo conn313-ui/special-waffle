@@ -66,6 +66,7 @@ export default function CostsView({
   const [description, setDescription] = useState("");
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [, startTransition] = useTransition();
 
   const balances = useMemo(() => {
@@ -84,10 +85,18 @@ export default function CostsView({
     const amt = parseFloat(amount);
     if (!description.trim() || !amt || amt <= 0) return;
     setBusy(true);
-    await addExpense({ tripId, description: description.trim(), amount: amt });
-    setBusy(false);
-    setDescription("");
-    setAmount("");
+    setError("");
+
+    try {
+      await addExpense({ tripId, description: description.trim(), amount: amt });
+      setDescription("");
+      setAmount("");
+    } catch (err) {
+      console.error("[CostsView] failed to add expense:", err);
+      setError("Couldn't add that expense — try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function handleDelete(expenseId: string) {
@@ -198,6 +207,7 @@ export default function CostsView({
           onChange={(e) => setAmount(e.target.value)}
           className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
         />
+        {error && <p className="text-sm text-red-600">{error}</p>}
         <button
           type="submit"
           disabled={busy || !description.trim() || !amount}

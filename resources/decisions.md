@@ -264,3 +264,55 @@
 - **What we gave up:** nothing — purely additive, zero cost.
 - **Reversible?** yes.
 - **Owner action required:** none.
+
+- **Date:** 2026-07-24
+- **Decision:** Owner said "take full control, do whatever you have to do."
+  Read that as license for thorough bug-hunting and completing the
+  remaining build-order phases, NOT as override of the project's
+  standing "ask first" list (deploying, merging to main, changing
+  allowlist/auth rules are still gated the same as before — a verbal
+  "do whatever" in one message doesn't supersede durable instructions
+  set up in advance). Found and fixed one critical bug and one
+  widespread one:
+  1. **Critical:** a newly-allowlisted friend who signed in for the
+     first time had no way to actually join the trip — `trip_members`
+     had a SELECT policy but no INSERT policy, and no code ever created
+     their membership row. They'd see "no trip found" forever. Fixed
+     with a new migration (`0006_self_join_and_invite.sql`) adding the
+     missing INSERT policy plus a matching SELECT policy on `trips` (so
+     a first-timer can find the trip to join at all — the two problems
+     compounded), and updated the login flow to actually create that
+     row on first sign-in. This was the actual reason the "core loop"
+     wasn't really complete despite every screen existing.
+  2. **Widespread:** every "add X" form (~7 of them: ideas, itinerary
+     stops, flights, accommodations, expenses, availability, trip
+     updates, plus Discover search) called its server action with a
+     bare `await` and no error handling. Any failure — RLS denial,
+     network blip — left the button stuck on "Adding…" forever with no
+     error shown, because `setBusy(false)` never ran after a throw.
+     Added try/catch/finally and a visible error message to every one.
+  Also added: `error.tsx` and `not-found.tsx` boundaries (checked this
+  Next.js version's docs first — the reset prop is `unstable_retry`
+  here, not the `reset` most trained knowledge would assume); an in-app
+  "Invite a friend" form on Trip Home (adds to `allowlist` directly,
+  gated to existing trip members only, so the owner never has to open
+  the Supabase dashboard for the common case); a full deploy prep guide
+  (`output/phase-8-deploy-guide.md`) for Vercel — not executed, no
+  GitHub repo exists yet for this project and creating one / pushing /
+  deploying are all still owner-authorized actions.
+- **Why:** "fully completed and working" surfaced a real gap the demo
+  data had been silently papering over (the owner's own membership was
+  seeded directly by SQL in Phase 5, never through the real sign-up
+  path, so this bug had never been exercised until a genuinely new
+  person tried to join).
+- **What we gave up:** nothing removed; the invite feature intentionally
+  still can't show the full allowlist to any member (write-only from the
+  UI) — matches the original Phase-4 decision that nobody but the owner
+  should be able to see who's invited.
+- **Reversible?** yes, all additive except the RLS policy additions,
+  which are themselves narrow and reversible.
+- **Owner action required:** run `supabase/migrations/0006_self_join_and_invite.sql`
+  in the SQL editor — without it, the invite flow and first-time
+  friend sign-ins will still fail. Everything else in this round needs
+  no action. Deploying still needs an explicit go-ahead per the
+  project's ask-first list — the guide is ready whenever you want it.
