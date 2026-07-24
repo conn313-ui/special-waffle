@@ -158,3 +158,35 @@
   Maps setup (`output/phase-5-google-maps-setup.md`) is still pending on
   the owner's side — map/photo/place-search features stay in their "needs
   setup" fallback state until that's done.
+
+- **Date:** 2026-07-24
+- **Decision:** Added live currency (yen→USD via Frankfurter, free/no-key)
+  and live 5-day weather per city (Open-Meteo, free/no-key) to Trip Info —
+  both work regardless of Google Maps setup since city coordinates are
+  hardcoded, not Places-dependent. Added a "Trip Updates" board on Home
+  for important announcements (delays, confirmations, etc.) — a real
+  Supabase table anyone on the trip can post to, chosen over a live news
+  API since that would be a new paid third-party service needing the
+  owner's go-ahead first. Added "Discover Ideas" to the Ideas Board — a
+  Google Places text search (reuses the already-approved Maps key, no new
+  cost) for top restaurants/attractions/hotels per city, one-tap add to
+  the board. Added real city photos (Tokyo, Kyoto, Osaka, Nara, Hakone)
+  from Wikimedia Commons — freely licensed, each URL verified reachable
+  before use — as Itinerary city banners and the Trip Home hero. Added an
+  embedded video on Trip Info: a real, verified official Japan tourism
+  video ("We welcome you to visit Japan," Prime Minister's Office of
+  Japan) — found via search and confirmed to actually exist via YouTube's
+  oEmbed endpoint before embedding, not guessed from memory.
+- **Why:** owner's explicit request, itemized: working map (still gated
+  on their setup step), more visuals, currency info, more things-to-do
+  ideas per area, a place for important news, and pictures/video.
+- **What we gave up:** no live external news headlines (would need a paid
+  API, not implemented — see prior decision). Discover Ideas and the map
+  still require the owner's Google Maps setup to actually function.
+- **Reversible?** yes, all additive. Wikimedia image URLs use the stable
+  Special:FilePath endpoint, not raw upload paths, so they're the
+  Wikimedia-recommended way to hotlink and shouldn't break if files are
+  ever re-processed internally.
+- **Owner action required:** none new beyond the still-pending Google
+  Maps setup — currency, weather, updates board, and the video all work
+  immediately with no further setup.

@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { CalendarRange, Star, X } from "lucide-react";
 import { deleteItineraryItem } from "./actions";
 import { hasGoogleMaps } from "@/components/GoogleMapsProvider";
+import { CITY_IMAGES } from "@/lib/cityImages";
 import TripMap from "@/components/TripMap";
 import AddStopForm, { type DayOption } from "./AddStopForm";
 
@@ -90,22 +91,36 @@ export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
         <TripMap points={allPoints} />
       ) : (
         <div className="flex flex-col gap-4">
-          {days.map((d) => (
-            <article
-              key={d.id}
-              className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition-shadow hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
-            >
-              <div className="mb-2 flex items-center justify-between">
-                <h2 className="font-semibold">Day {d.day_number}</h2>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                    CITY_COLORS[d.city ?? ""] ?? "bg-zinc-100 text-zinc-700"
-                  }`}
-                >
-                  {d.city}
-                </span>
-              </div>
-              <ul className="flex flex-col gap-2">
+          {days.map((d, i) => {
+            const isNewCity = d.city && d.city !== days[i - 1]?.city;
+            const banner = d.city ? CITY_IMAGES[d.city] : undefined;
+            return (
+              <div key={d.id} className="flex flex-col gap-3">
+                {isNewCity && banner && (
+                  <div className="relative h-28 overflow-hidden rounded-2xl">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={banner}
+                      alt={d.city ?? ""}
+                      className="h-full w-full object-cover"
+                    />
+                    <div className="absolute inset-0 flex items-end bg-gradient-to-t from-black/60 to-transparent p-3">
+                      <h2 className="text-lg font-bold text-white drop-shadow">{d.city}</h2>
+                    </div>
+                  </div>
+                )}
+                <article className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition-shadow hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800">
+                  <div className="mb-2 flex items-center justify-between">
+                    <h2 className="font-semibold">Day {d.day_number}</h2>
+                    <span
+                      className={`rounded-full px-2 py-0.5 text-xs font-medium ${
+                        CITY_COLORS[d.city ?? ""] ?? "bg-zinc-100 text-zinc-700"
+                      }`}
+                    >
+                      {d.city}
+                    </span>
+                  </div>
+                  <ul className="flex flex-col gap-2">
                 {d.items.map((item) => (
                   <li
                     key={item.id}
@@ -142,12 +157,14 @@ export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
                     </button>
                   </li>
                 ))}
-                {d.items.length === 0 && (
-                  <li className="text-sm text-zinc-400">Nothing planned yet</li>
-                )}
-              </ul>
-            </article>
-          ))}
+                  {d.items.length === 0 && (
+                    <li className="text-sm text-zinc-400">Nothing planned yet</li>
+                  )}
+                  </ul>
+                </article>
+              </div>
+            );
+          })}
         </div>
       )}
 

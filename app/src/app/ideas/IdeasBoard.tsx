@@ -7,6 +7,7 @@ import { hasGoogleMaps } from "@/components/GoogleMapsProvider";
 import { CATEGORY_META } from "@/lib/categories";
 import TripMap from "@/components/TripMap";
 import AddIdeaForm from "./AddIdeaForm";
+import DiscoverIdeas from "./DiscoverIdeas";
 
 export type Idea = {
   id: string;
@@ -184,6 +185,7 @@ export default function IdeasBoard({
         </div>
       )}
 
+      {hasGoogleMaps && <DiscoverIdeas tripId={tripId} />}
       <AddIdeaForm tripId={tripId} />
     </div>
   );
