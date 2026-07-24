@@ -7,6 +7,7 @@ import Sidebar from "@/components/Sidebar";
 import GoogleMapsProvider from "@/components/GoogleMapsProvider";
 import { createClient } from "@/lib/supabase/server";
 import { getCurrentTrip } from "@/lib/trip";
+import { CITY_IMAGES } from "@/lib/cityImages";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -41,7 +42,10 @@ export default async function RootLayout({
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-zinc-50 dark:bg-black">
+      <body
+        className="app-bg min-h-full flex flex-col"
+        style={{ ["--bg-image" as string]: `url(${CITY_IMAGES.Hakone})` }}
+      >
         <GoogleMapsProvider>
           {user?.email && <Sidebar tripName={tripName} email={user.email} />}
           <main className="w-full flex-1 px-4 pb-20 pt-6 md:ml-64 md:px-8">

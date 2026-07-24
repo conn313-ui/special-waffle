@@ -24,7 +24,7 @@ export default function Sidebar({
   }
 
   return (
-    <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-zinc-200 bg-white md:flex dark:border-zinc-800 dark:bg-zinc-950">
+    <aside className="fixed inset-y-0 left-0 z-20 hidden w-64 flex-col border-r border-zinc-200 bg-white/90 backdrop-blur-md md:flex dark:border-zinc-800 dark:bg-zinc-950/90">
       <div className="flex items-center gap-2 px-5 py-5">
         <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-blue-600 to-sky-400 text-white shadow-sm">
           <Plane size={18} />

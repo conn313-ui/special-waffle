@@ -20,9 +20,29 @@
 }
 
 body {
-  background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+}
+
+.app-bg {
+  background-image: linear-gradient(
+      rgba(250, 250, 251, 0.94),
+      rgba(250, 250, 251, 0.94)
+    ),
+    var(--bg-image);
+  background-size: cover;
+  background-position: center top;
+  background-attachment: fixed;
+}
+
+@media (prefers-color-scheme: dark) {
+  .app-bg {
+    background-image: linear-gradient(
+        rgba(9, 9, 11, 0.92),
+        rgba(9, 9, 11, 0.92)
+      ),
+      var(--bg-image);
+  }
 }
 
 * {

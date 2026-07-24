@@ -190,3 +190,29 @@
 - **Owner action required:** none new beyond the still-pending Google
   Maps setup — currency, weather, updates board, and the video all work
   immediately with no further setup.
+
+- **Date:** 2026-07-24
+- **Decision:** Third design pass — owner asked for a single screen with
+  everything on it (fewer page-jumps) plus a site-wide background image.
+  Expanded Trip Home into a real dashboard: Day 1 preview, today's
+  weather + currency, packing progress bar, the signed-in user's cost
+  balance, the top-voted idea, and the next upcoming flight/stay — six
+  glanceable cards, each linking to its full page for detail. Added a
+  subtle site-wide background (the Hakone/Mt Fuji photo, heavily tinted
+  and blurred via a CSS gradient overlay) applied to `<body>`, with the
+  sidebar/nav bar switched to translucent+blurred so it reads as one
+  cohesive layered surface instead of flat opaque panels.
+- **Why:** owner's explicit ask, verbatim: less jumping between pages,
+  more visually pleasing, background image.
+- **What we gave up:** the Home page now runs ~10 parallel Supabase
+  queries instead of 3 — still fast at this trip's scale (5 people,
+  small tables), but worth knowing if it ever feels slow.
+- **Bug caught while building this:** an early version of the cost-
+  balance query used `.eq("expenses.trip_id", ...)` to filter
+  `expense_splits` by a related table's column without actually joining
+  that table — Postgrest silently ignores filters on tables that aren't
+  embedded in `select()`. Fixed by embedding with `expenses!inner(trip_id)`
+  the same way for the idea-votes trip-scoping. Worth remembering for any
+  future query that filters by a joined table's column.
+- **Reversible?** yes, all additive/stylistic.
+- **Owner action required:** none.
