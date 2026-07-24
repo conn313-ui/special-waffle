@@ -216,3 +216,34 @@
   future query that filters by a joined table's column.
 - **Reversible?** yes, all additive/stylistic.
 - **Owner action required:** none.
+
+- **Date:** 2026-07-24
+- **Decision:** Owner gave open creative latitude ("take over, make it
+  really cool") plus four specific asks. Delivered: (1) a Timeline view
+  for Itinerary — vertical time-ordered layout with a `time` field now
+  collected on stops, animated reveal on scroll; (2) an Emergency Guide
+  as a first-class nav item (not buried in Trip Info) with verified real
+  numbers — Japan police 110, ambulance/fire 119, coast guard 118, the
+  Tokyo #7119 English medical line, and the JNTO 24/7 visitor hotline —
+  plus real U.S. Embassy Tokyo and Consulate Osaka-Kobe contact info
+  (covering both regions of the trip), all confirmed via web search
+  before writing, not recalled from memory given how high-stakes wrong
+  safety info would be; (3) an Explore page with curated Anime & Otaku
+  and Nightlife guides (Akihabara, Nakano Broadway, Ghibli Museum,
+  Kyoto Manga Museum, Den Den Town / Golden Gai, Omoide Yokocho,
+  Shinjuku Ni-chome, Pontocho, Dotonbori, etc.), each with one-tap add
+  to the Ideas board; (4) framer-motion for real animation — staggered
+  card entrances on Trip Home, scroll-triggered timeline reveals, hover
+  lift on nav cards.
+- **Why:** owner's explicit requests, taken literally where specific
+  (timeline, emergency guide, anime, nightlife, animations) and filled
+  in with judgment where open-ended ("whatever you'd like").
+- **What we gave up:** Emergency Guide assumes U.S. citizenship for the
+  embassy section (flagged in the UI) since the group's nationality
+  isn't stored anywhere — swap if that's wrong for anyone on the trip.
+  Anime/Nightlife spots are curated text, not live Places data (no
+  precise map pins) to avoid guessing coordinates from memory; owner can
+  still add any of them to Ideas with a real pin via Discover/search
+  once Maps is set up.
+- **Reversible?** yes, all additive.
+- **Owner action required:** none — no new migrations, no new services.

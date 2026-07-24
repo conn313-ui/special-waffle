@@ -16,15 +16,18 @@ import { CITY_COORDS } from "@/lib/cities";
 import { getJpyToUsdRate } from "@/lib/currency";
 import { getWeather, weatherIcon } from "@/lib/weather";
 import TripUpdates from "@/components/TripUpdates";
+import { StaggerReveal, StaggerItem } from "@/components/StaggerReveal";
 
 const QUICK_LINK_DESC: Record<string, string> = {
   "/itinerary": "Day-by-day plan",
   "/ideas": "Restaurants + activities to vote on",
+  "/explore": "Anime, otaku spots & nightlife",
   "/bookings": "Flights and places to stay",
   "/costs": "Who paid what",
   "/packing": "Before-you-go checklist",
   "/availability": "Mark your dates",
   "/info": "Phrases, currency, hotels, apps",
+  "/emergency": "Numbers, embassy, safety phrases",
 };
 
 const QUICK_LINKS = TABS.filter((t) => t.href !== "/");
@@ -174,11 +177,12 @@ export default async function Home() {
       />
 
       {/* Everything-at-a-glance dashboard */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <StaggerReveal className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {/* Coming up */}
+        <StaggerItem>
         <Link
           href="/itinerary"
-          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
+          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
         >
           <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
             <CalendarRange size={13} />
@@ -196,11 +200,13 @@ export default async function Home() {
             <p className="text-sm text-zinc-400">Nothing planned yet</p>
           )}
         </Link>
+        </StaggerItem>
 
         {/* Weather + currency */}
+        <StaggerItem>
         <Link
           href="/info"
-          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
+          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
         >
           <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
             <CloudSun size={13} />
@@ -225,11 +231,13 @@ export default async function Home() {
             </span>
           </div>
         </Link>
+        </StaggerItem>
 
         {/* Packing progress */}
+        <StaggerItem>
         <Link
           href="/packing"
-          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
+          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
         >
           <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
             <Backpack size={13} />
@@ -247,11 +255,13 @@ export default async function Home() {
             />
           </div>
         </Link>
+        </StaggerItem>
 
         {/* Costs at a glance */}
+        <StaggerItem>
         <Link
           href="/costs"
-          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
+          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
         >
           <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
             <Wallet size={13} />
@@ -276,11 +286,13 @@ export default async function Home() {
             {(expenses ?? []).length} expense{(expenses ?? []).length === 1 ? "" : "s"} logged
           </p>
         </Link>
+        </StaggerItem>
 
         {/* Top idea */}
+        <StaggerItem>
         <Link
           href="/ideas"
-          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
+          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
         >
           <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
             <Lightbulb size={13} />
@@ -298,11 +310,13 @@ export default async function Home() {
             <p className="text-sm text-zinc-400">No ideas yet</p>
           )}
         </Link>
+        </StaggerItem>
 
         {/* Next booking */}
+        <StaggerItem>
         <Link
           href="/bookings"
-          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
+          className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md dark:bg-zinc-900 dark:ring-zinc-800"
         >
           <span className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-zinc-500">
             <Briefcase size={13} />
@@ -329,7 +343,8 @@ export default async function Home() {
             <p className="text-sm text-zinc-400">Nothing logged yet</p>
           )}
         </Link>
-      </div>
+        </StaggerItem>
+      </StaggerReveal>
 
       <section>
         <h2 className="mb-2 text-sm font-semibold uppercase tracking-wide text-zinc-500">
@@ -351,24 +366,25 @@ export default async function Home() {
         <h2 className="mb-3 text-sm font-semibold uppercase tracking-wide text-zinc-500">
           Get around
         </h2>
-        <div className="grid grid-cols-2 gap-3">
+        <StaggerReveal className="grid grid-cols-2 gap-3">
           {QUICK_LINKS.map((link) => {
             const Icon = link.icon;
             return (
-              <Link
-                key={link.href}
-                href={link.href}
-                className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:shadow-md hover:ring-blue-300 dark:bg-zinc-900 dark:ring-zinc-800"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
-                  <Icon size={18} />
-                </span>
-                <span className="font-semibold">{link.label}</span>
-                <span className="text-xs text-zinc-500">{QUICK_LINK_DESC[link.href]}</span>
-              </Link>
+              <StaggerItem key={link.href}>
+                <Link
+                  href={link.href}
+                  className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 transition hover:-translate-y-0.5 hover:shadow-md hover:ring-blue-300 dark:bg-zinc-900 dark:ring-zinc-800"
+                >
+                  <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
+                    <Icon size={18} />
+                  </span>
+                  <span className="font-semibold">{link.label}</span>
+                  <span className="text-xs text-zinc-500">{QUICK_LINK_DESC[link.href]}</span>
+                </Link>
+              </StaggerItem>
             );
           })}
-        </div>
+        </StaggerReveal>
       </section>
     </div>
   );

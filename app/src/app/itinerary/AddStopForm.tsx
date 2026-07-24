@@ -13,6 +13,7 @@ export default function AddStopForm({ days }: { days: DayOption[] }) {
   const [dayId, setDayId] = useState(days[0]?.id ?? "");
   const [title, setTitle] = useState("");
   const [place, setPlace] = useState<PlaceResult | null>(null);
+  const [time, setTime] = useState("");
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -29,6 +30,7 @@ export default function AddStopForm({ days }: { days: DayOption[] }) {
     await addItineraryItem({
       dayId,
       title: title.trim(),
+      time: time || undefined,
       notes: notes.trim() || undefined,
       lat: place?.lat,
       lng: place?.lng,
@@ -41,6 +43,7 @@ export default function AddStopForm({ days }: { days: DayOption[] }) {
     setOpen(false);
     setTitle("");
     setPlace(null);
+    setTime("");
     setNotes("");
   }
 
@@ -89,13 +92,21 @@ export default function AddStopForm({ days }: { days: DayOption[] }) {
         <p className="text-xs text-zinc-500">Selected: {title}</p>
       )}
 
-      <input
-        type="text"
-        placeholder="Notes (optional)"
-        value={notes}
-        onChange={(e) => setNotes(e.target.value)}
-        className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
-      />
+      <div className="grid grid-cols-2 gap-2">
+        <input
+          type="time"
+          value={time}
+          onChange={(e) => setTime(e.target.value)}
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        />
+        <input
+          type="text"
+          placeholder="Notes (optional)"
+          value={notes}
+          onChange={(e) => setNotes(e.target.value)}
+          className="rounded-lg border border-zinc-300 px-3 py-2 text-sm dark:border-zinc-700 dark:bg-zinc-900"
+        />
+      </div>
 
       <div className="flex gap-2">
         <button

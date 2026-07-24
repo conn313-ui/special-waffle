@@ -7,10 +7,12 @@ import { hasGoogleMaps } from "@/components/GoogleMapsProvider";
 import { CITY_IMAGES } from "@/lib/cityImages";
 import TripMap from "@/components/TripMap";
 import AddStopForm, { type DayOption } from "./AddStopForm";
+import TimelineView from "./TimelineView";
 
 export type ItineraryItem = {
   id: string;
   title: string;
+  time: string | null;
   notes: string | null;
   photo_url: string | null;
   rating: number | null;
@@ -34,7 +36,7 @@ const CITY_COLORS: Record<string, string> = {
 };
 
 export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
-  const [view, setView] = useState<"list" | "map">("list");
+  const [view, setView] = useState<"list" | "timeline" | "map">("timeline");
   const [, startTransition] = useTransition();
 
   const dayOptions: DayOption[] = days.map((d) => ({
@@ -70,25 +72,27 @@ export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
             <p className="text-sm text-zinc-500">Any member can add or remove stops.</p>
           </div>
         </div>
-        {hasGoogleMaps && (
-          <div className="flex shrink-0 rounded-full bg-white p-1 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
-            {(["list", "map"] as const).map((v) => (
+        <div className="flex shrink-0 rounded-full bg-white p-1 ring-1 ring-zinc-200 dark:bg-zinc-900 dark:ring-zinc-800">
+          {(["timeline", "list", ...(hasGoogleMaps ? (["map"] as const) : [])] as const).map(
+            (v) => (
               <button
                 key={v}
                 onClick={() => setView(v)}
-                className={`rounded-full px-3 py-1 text-xs font-medium capitalize ${
+                className={`rounded-full px-3 py-1 text-xs font-medium capitalize transition-colors ${
                   view === v ? "bg-blue-600 text-white" : "text-zinc-500"
                 }`}
               >
                 {v}
               </button>
-            ))}
-          </div>
-        )}
+            )
+          )}
+        </div>
       </header>
 
       {view === "map" ? (
         <TripMap points={allPoints} />
+      ) : view === "timeline" ? (
+        <TimelineView days={days} />
       ) : (
         <div className="flex flex-col gap-4">
           {days.map((d, i) => {
@@ -135,6 +139,11 @@ export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
                       />
                     )}
                     <div className="flex-1 text-sm">
+                      {item.time && (
+                        <span className="mr-1.5 font-mono text-xs text-zinc-400">
+                          {item.time}
+                        </span>
+                      )}
                       <span className="text-zinc-800 dark:text-zinc-200">
                         {item.title}
                       </span>

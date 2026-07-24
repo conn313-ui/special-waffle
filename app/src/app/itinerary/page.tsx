@@ -20,7 +20,7 @@ export default async function ItineraryPage() {
   const { data: items } = dayIds.length
     ? await supabase
         .from("itinerary_items")
-        .select("id, day_id, title, notes, photo_url, rating, lat, lng")
+        .select("id, day_id, title, time, notes, photo_url, rating, lat, lng")
         .in("day_id", dayIds)
         .order("sort_order", { ascending: true })
     : { data: [] };

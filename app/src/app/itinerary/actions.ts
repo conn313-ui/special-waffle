@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 export async function addItineraryItem(input: {
   dayId: string;
   title: string;
+  time?: string;
   notes?: string;
   lat?: number;
   lng?: number;
@@ -28,6 +29,7 @@ export async function addItineraryItem(input: {
     day_id: input.dayId,
     sort_order: count ?? 0,
     title: input.title,
+    time: input.time || null,
     notes: input.notes || null,
     lat: input.lat ?? null,
     lng: input.lng ?? null,
