@@ -16,7 +16,7 @@ export default async function IdeasPage() {
   const { data: ideas } = await supabase
     .from("ideas")
     .select(
-      "id, title, category, city, price_range, notes, photo_url, rating, lat, lng"
+      "id, title, category, city, price_range, notes, photo_url, rating, lat, lng, google_place_id"
     )
     .eq("trip_id", trip.id)
     .order("created_at", { ascending: false });

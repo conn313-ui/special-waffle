@@ -13,6 +13,7 @@ import {
 import { deleteFlight, deleteAccommodation } from "./actions";
 import FlightForm from "./FlightForm";
 import AccommodationForm from "./AccommodationForm";
+import PlaceLink from "@/components/PlaceLink";
 
 export type Flight = {
   id: string;
@@ -38,6 +39,7 @@ export type Accommodation = {
   link: string | null;
   photo_url: string | null;
   notes: string | null;
+  google_place_id: string | null;
 };
 
 function formatDateTime(iso: string | null) {
@@ -203,16 +205,19 @@ export default function BookingsView({
                   )}
                 </div>
                 {a.notes && <p className="mt-1 text-sm text-zinc-500">{a.notes}</p>}
-                {a.link && (
-                  <a
-                    href={a.link}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-1 flex w-fit items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400"
-                  >
-                    View booking <ExternalLink size={11} />
-                  </a>
-                )}
+                <div className="mt-1 flex flex-wrap items-center gap-3">
+                  {a.link && (
+                    <a
+                      href={a.link}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex w-fit items-center gap-1 text-xs font-medium text-blue-600 dark:text-blue-400"
+                    >
+                      View booking <ExternalLink size={11} />
+                    </a>
+                  )}
+                  <PlaceLink name={a.name} city={a.city} placeId={a.google_place_id} />
+                </div>
               </div>
             </div>
           ))}

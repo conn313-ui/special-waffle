@@ -21,7 +21,7 @@ export default async function BookingsPage() {
     supabase
       .from("accommodations")
       .select(
-        "id, name, address, city, check_in, check_out, confirmation_code, cost, link, photo_url, notes"
+        "id, name, address, city, check_in, check_out, confirmation_code, cost, link, photo_url, notes, google_place_id"
       )
       .eq("trip_id", trip.id)
       .order("check_in", { ascending: true }),

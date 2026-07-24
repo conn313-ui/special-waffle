@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import { Clock, Star } from "lucide-react";
 import type { ItineraryDay } from "./ItineraryView";
+import PlaceLink from "@/components/PlaceLink";
 
 const CITY_DOT: Record<string, string> = {
   Tokyo: "bg-blue-500",
@@ -78,6 +79,12 @@ export default function TimelineView({ days }: { days: ItineraryDay[] }) {
                     {item.notes && (
                       <p className="mt-0.5 text-sm text-zinc-500">{item.notes}</p>
                     )}
+                    <PlaceLink
+                      name={item.title}
+                      city={d.city}
+                      placeId={item.google_place_id}
+                      className="mt-1"
+                    />
                     {item.photo_url && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img

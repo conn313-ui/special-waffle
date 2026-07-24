@@ -6,6 +6,7 @@ import { deleteItineraryItem } from "./actions";
 import { hasGoogleMaps } from "@/components/GoogleMapsProvider";
 import { CITY_IMAGES } from "@/lib/cityImages";
 import TripMap from "@/components/TripMap";
+import PlaceLink from "@/components/PlaceLink";
 import AddStopForm, { type DayOption } from "./AddStopForm";
 import TimelineView from "./TimelineView";
 
@@ -18,6 +19,7 @@ export type ItineraryItem = {
   rating: number | null;
   lat: number | null;
   lng: number | null;
+  google_place_id: string | null;
 };
 
 export type ItineraryDay = {
@@ -156,6 +158,12 @@ export default function ItineraryView({ days }: { days: ItineraryDay[] }) {
                       {item.notes && (
                         <span className="ml-1 text-zinc-500">— {item.notes}</span>
                       )}
+                      <PlaceLink
+                        name={item.title}
+                        city={d.city}
+                        placeId={item.google_place_id}
+                        className="ml-2"
+                      />
                     </div>
                     <button
                       onClick={() => handleDelete(item.id)}

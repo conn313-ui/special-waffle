@@ -247,3 +247,20 @@
   once Maps is set up.
 - **Reversible?** yes, all additive.
 - **Owner action required:** none — no new migrations, no new services.
+
+- **Date:** 2026-07-24
+- **Decision:** Added a "View on Maps" link to every place across the app
+  (Ideas, Itinerary stops in both List and Timeline, Accommodations,
+  Explore spots) using plain Google Maps search URLs
+  (`google.com/maps/search/?api=1&query=...`), not the Maps JavaScript
+  API. Uses the real `google_place_id` when one exists (from
+  autocomplete/Discover) for an exact match, otherwise falls back to a
+  name+city text search.
+- **Why:** owner asked for a way to click through and see the actual
+  places — this style of Maps link needs no API key and no billing, so
+  it works immediately regardless of whether the owner has finished the
+  Google Cloud setup, unlike the in-app map/autocomplete/Discover
+  features which still wait on that.
+- **What we gave up:** nothing — purely additive, zero cost.
+- **Reversible?** yes.
+- **Owner action required:** none.

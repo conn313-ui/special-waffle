@@ -6,6 +6,7 @@ import { toggleVote } from "./actions";
 import { hasGoogleMaps } from "@/components/GoogleMapsProvider";
 import { CATEGORY_META } from "@/lib/categories";
 import TripMap from "@/components/TripMap";
+import PlaceLink from "@/components/PlaceLink";
 import AddIdeaForm from "./AddIdeaForm";
 import DiscoverIdeas from "./DiscoverIdeas";
 
@@ -20,6 +21,7 @@ export type Idea = {
   rating: number | null;
   lat: number | null;
   lng: number | null;
+  google_place_id: string | null;
   votes: number;
   votedByMe: boolean;
 };
@@ -166,11 +168,18 @@ export default function IdeasBoard({
                         {idea.notes}
                       </p>
                     )}
-                    {idea.price_range && (
-                      <p className="mt-1 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                        {idea.price_range}
-                      </p>
-                    )}
+                    <div className="mt-1 flex flex-wrap items-center gap-3">
+                      {idea.price_range && (
+                        <p className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                          {idea.price_range}
+                        </p>
+                      )}
+                      <PlaceLink
+                        name={idea.title}
+                        city={idea.city}
+                        placeId={idea.google_place_id}
+                      />
+                    </div>
                   </div>
                 </div>
               </div>
